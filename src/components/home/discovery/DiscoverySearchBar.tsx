@@ -1,10 +1,11 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { COUNTRIES } from "@/lib/countries";
 import { CityCombobox } from "@/components/shared/CityCombobox";
+import { OptionsCombobox } from "@/components/shared/OptionsCombobox";
 import { VoiceSearchButton } from "@/components/shared/VoiceSearchButton";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,14 @@ export function DiscoverySearchBar() {
   const [country, setCountry] = useState("");
   const [city, setCity] = useState("");
 
+  const countryOptions = useMemo(
+    () => [
+      { value: "", label: "All countries" },
+      ...COUNTRIES.map((c) => ({ value: c.code, label: c.name })),
+    ],
+    []
+  );
+
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     const params = new URLSearchParams();
@@ -36,68 +45,64 @@ export function DiscoverySearchBar() {
 
   return (
     <div className="border-b border-border/40 bg-background">
-      <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-6 py-3">
+      <div className="mx-auto max-w-6xl px-3 sm:px-4 lg:px-5 py-3">
         <form
           onSubmit={onSubmit}
           className={cn(
             "flex flex-col lg:flex-row lg:items-stretch gap-2",
-            "rounded-2xl border border-border/70 bg-background/80 p-2 shadow-sm"
+            "rounded-xl border border-border/50 bg-card p-2 shadow-sm"
           )}
         >
-          {/* Keyword */}
-          <div className="relative flex-1 min-w-0 flex items-center">
-            <Search className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
-            <input
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search jobs, talent, companies, business, learning…"
-              className="w-full h-11 rounded-xl border-0 bg-transparent pl-10 pr-10 text-sm focus:outline-none focus:ring-0"
-              aria-label="Search"
-            />
-            <div className="absolute right-2">
-              <VoiceSearchButton
-                onResult={(text) => setQ(text)}
-                className="h-8 w-8"
+          {/* Keyword — distinct search box */}
+          <div className="relative flex-1 min-w-0">
+            <div className="flex items-center h-11 rounded-lg border border-border/70 bg-muted/40 focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/20 transition">
+              <Search className="ml-3 h-4 w-4 text-muted-foreground shrink-0" />
+              <input
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="What are you looking for?"
+                className="w-full h-full bg-transparent border-0 pl-2.5 pr-10 text-sm focus:outline-none focus:ring-0"
+                aria-label="Search"
               />
+              <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                <VoiceSearchButton onResult={(text) => setQ(text)} className="h-8 w-8" />
+              </div>
             </div>
           </div>
 
-          {/* Category */}
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="h-11 rounded-xl border border-border/60 bg-muted/30 px-3 text-sm text-foreground lg:w-[9.5rem] shrink-0"
-            aria-label="Category"
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c.value || "all"} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+          <div className="lg:w-[9rem] shrink-0">
+            <OptionsCombobox
+              id="discovery-category"
+              value={category}
+              onChange={setCategory}
+              options={CATEGORIES}
+              placeholder="All"
+              size="md"
+              searchable={false}
+              className="w-full"
+            />
+          </div>
 
-          {/* Country */}
-          <select
-            value={country}
-            onChange={(e) => {
-              setCountry(e.target.value);
-              setCity("");
-            }}
-            className="h-11 rounded-xl border border-border/60 bg-muted/30 px-3 text-sm text-foreground lg:w-[11rem] shrink-0"
-            aria-label="Country"
-          >
-            <option value="">All countries</option>
-            {COUNTRIES.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <div className="lg:w-[11rem] shrink-0">
+            <OptionsCombobox
+              id="discovery-country"
+              value={country}
+              onChange={(v) => {
+                setCountry(v);
+                setCity("");
+              }}
+              options={countryOptions}
+              placeholder="All countries"
+              size="md"
+              searchable
+              className="w-full"
+            />
+          </div>
 
-          {/* City */}
           <div className="lg:w-[11rem] shrink-0">
             <CityCombobox
+              id="discovery-city"
               country={country}
               value={city}
               onChange={setCity}
@@ -105,13 +110,12 @@ export function DiscoverySearchBar() {
               allowEmpty
               placeholder="All cities"
               className="w-full"
-              inputClassName="h-11 rounded-xl border border-border/60 bg-muted/30 text-sm"
             />
           </div>
 
           <button
             type="submit"
-            className="h-11 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition shrink-0"
+            className="h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition shrink-0"
           >
             Search
           </button>

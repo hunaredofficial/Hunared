@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
+  Briefcase,
   Calendar,
   FileText,
   HelpCircle,
-  ImageIcon,
   Loader2,
   MessageCircle,
   PenSquare,
-  Video,
+  ShoppingBag,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth, useUser } from "@clerk/nextjs";
@@ -79,7 +79,6 @@ export function CreatePostBar() {
 
   return (
     <div className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden">
-      {/* Start a post row */}
       <div className="p-3 sm:p-4 flex items-center gap-3">
         <div className="h-12 w-12 rounded-full bg-muted overflow-hidden shrink-0 border border-border/40">
           {avatar ? (
@@ -106,37 +105,40 @@ export function CreatePostBar() {
         </button>
       </div>
 
-      {/* Quick media-style actions */}
-      <div className="px-3 pb-3 flex flex-wrap items-center justify-around gap-1 border-t border-border/40 pt-2">
-        <button
-          type="button"
+      {/* Website-related shortcuts — no Video */}
+      <div className="px-2 pb-3 flex flex-wrap items-center justify-around gap-1 border-t border-border/40 pt-2">
+        <Link
+          href="/dashboard/jobs/new"
           className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 transition"
-          onClick={() => {
-            if (!isSignedIn) router.push("/sign-in");
-            else setOpen(true);
-          }}
         >
-          <Video className="h-5 w-5 text-emerald-500" />
-          Video
-        </button>
-        <button
-          type="button"
+          <Briefcase className="h-5 w-5 text-sky-500" />
+          Job
+        </Link>
+        <Link
+          href="/dashboard/business/new"
           className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 transition"
-          onClick={() => {
-            if (!isSignedIn) router.push("/sign-in");
-            else setOpen(true);
-          }}
         >
-          <ImageIcon className="h-5 w-5 text-sky-500" />
-          Photo
-        </button>
+          <ShoppingBag className="h-5 w-5 text-emerald-500" />
+          Listing
+        </Link>
         <Link
           href="/dashboard/articles/new"
           className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 transition"
         >
           <FileText className="h-5 w-5 text-orange-500" />
-          Write article
+          Article
         </Link>
+        <button
+          type="button"
+          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 transition"
+          onClick={() => {
+            if (!isSignedIn) router.push("/sign-in");
+            else setOpen(true);
+          }}
+        >
+          <PenSquare className="h-5 w-5 text-violet-500" />
+          Update
+        </button>
       </div>
 
       {open && (
@@ -172,7 +174,7 @@ export function CreatePostBar() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={4}
-            placeholder="What do you want to talk about?"
+            placeholder="Share an update with the Hunared community…"
             className="w-full rounded-lg border border-border/60 bg-background px-3 py-2.5 text-sm resize-y min-h-[100px]"
           />
           <div className="flex justify-end gap-2">

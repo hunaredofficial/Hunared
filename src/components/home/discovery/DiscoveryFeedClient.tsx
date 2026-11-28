@@ -100,19 +100,13 @@ export function DiscoveryFeedClient({
             className={cn(
               "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition",
               type === f.id
-                ? "border-primary/50 bg-primary/15 text-foreground shadow-sm"
+                ? "border-primary bg-primary/15 text-foreground"
                 : "border-border/60 bg-card text-muted-foreground hover:text-foreground"
             )}
           >
             {f.label}
           </button>
         ))}
-        <Link
-          href="/mindspace"
-          className="shrink-0 rounded-full border border-border/60 bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition"
-        >
-          MindSpace
-        </Link>
       </div>
 
       {switching ? (
