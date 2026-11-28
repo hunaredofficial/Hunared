@@ -7,9 +7,11 @@ import {
   Calendar,
   FileText,
   HelpCircle,
+  ImageIcon,
   Loader2,
   MessageCircle,
   PenSquare,
+  BookOpen,
   ShoppingBag,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +25,15 @@ const POST_TYPES = [
   { id: "question", label: "Question", icon: HelpCircle },
   { id: "discussion", label: "Discussion", icon: MessageCircle },
   { id: "event", label: "Event", icon: Calendar },
+] as const;
+
+const ACTIONS = [
+  { href: null, label: "Photo", icon: ImageIcon, color: "text-sky-500", action: "photo" },
+  { href: "/dashboard/jobs/new", label: "Job", icon: Briefcase, color: "text-blue-500" },
+  { href: "/dashboard/business/new", label: "Listing", icon: ShoppingBag, color: "text-emerald-500" },
+  { href: "/dashboard/articles/new", label: "Article", icon: FileText, color: "text-orange-500" },
+  { href: "/dashboard/resources/new", label: "Resources", icon: BookOpen, color: "text-violet-500" },
+  { href: null, label: "Update", icon: PenSquare, color: "text-fuchsia-500", action: "update" },
 ] as const;
 
 export function CreatePostBar() {
@@ -39,11 +50,16 @@ export function CreatePostBar() {
   const avatar = user?.imageUrl;
   const name = user?.fullName || user?.firstName || "You";
 
-  async function publish() {
+  function requireAuth() {
     if (!isSignedIn) {
       router.push("/sign-in");
-      return;
+      return false;
     }
+    return true;
+  }
+
+  async function publish() {
+    if (!requireAuth()) return;
     const body = text.trim();
     if (body.length < 3) {
       toast.error("Write a short update first");
@@ -93,10 +109,7 @@ export function CreatePostBar() {
         <button
           type="button"
           onClick={() => {
-            if (!isSignedIn) {
-              router.push("/sign-in");
-              return;
-            }
+            if (!requireAuth()) return;
             setOpen((o) => !o);
           }}
           className="flex-1 h-12 rounded-full border border-border/70 bg-muted/40 hover:bg-muted/70 px-4 text-left text-sm text-muted-foreground transition"
@@ -105,40 +118,37 @@ export function CreatePostBar() {
         </button>
       </div>
 
-      {/* Website-related shortcuts — no Video */}
-      <div className="px-2 pb-3 flex flex-wrap items-center justify-around gap-1 border-t border-border/40 pt-2">
-        <Link
-          href="/dashboard/jobs/new"
-          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 transition"
-        >
-          <Briefcase className="h-5 w-5 text-sky-500" />
-          Job
-        </Link>
-        <Link
-          href="/dashboard/business/new"
-          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 transition"
-        >
-          <ShoppingBag className="h-5 w-5 text-emerald-500" />
-          Listing
-        </Link>
-        <Link
-          href="/dashboard/articles/new"
-          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 transition"
-        >
-          <FileText className="h-5 w-5 text-orange-500" />
-          Article
-        </Link>
-        <button
-          type="button"
-          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 transition"
-          onClick={() => {
-            if (!isSignedIn) router.push("/sign-in");
-            else setOpen(true);
-          }}
-        >
-          <PenSquare className="h-5 w-5 text-violet-500" />
-          Update
-        </button>
+      <div className="px-1 pb-3 flex flex-wrap items-center justify-around gap-0.5 border-t border-border/40 pt-2">
+        {ACTIONS.map((a) => {
+          const Icon = a.icon;
+          const className =
+            "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-medium text-muted-foreground hover:bg-muted/60 transition";
+          if (a.href) {
+            return (
+              <Link key={a.label} href={a.href} className={className}>
+                <Icon className={cn("h-4 w-4 sm:h-5 sm:w-5", a.color)} />
+                {a.label}
+              </Link>
+            );
+          }
+          return (
+            <button
+              key={a.label}
+              type="button"
+              className={className}
+              onClick={() => {
+                if (!requireAuth()) return;
+                if (a.action === "photo") {
+                  toast.message("Add a photo link or description in your update for now.");
+                }
+                setOpen(true);
+              }}
+            >
+              <Icon className={cn("h-4 w-4 sm:h-5 sm:w-5", a.color)} />
+              {a.label}
+            </button>
+          );
+        })}
       </div>
 
       {open && (

@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { ARTICLE_CATEGORIES } from "@/lib/constants";
-import { Bold, Heading2, List, ListOrdered, Eye, EyeOff } from "lucide-react";
+import { Bold, Heading2, List, ListOrdered, Eye, EyeOff, ImageIcon, Link2 } from "lucide-react";
+import { linkifyText } from "@/lib/content/linkify";
 
 const RECAPTCHA_SITE_KEY =
   process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim() || "";
@@ -28,6 +29,7 @@ export default function NewArticlePage() {
   const [loading, setLoading] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(true);
+  const [coverImage, setCoverImage] = useState("");
   const recaptchaRef = useRef<ReCAPTCHA>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -74,6 +76,7 @@ export default function NewArticlePage() {
   function addNumbered() {
     insertAtCursor("\n1. ", "", "Numbered point");
   }
+
 
   function renderPreview(text: string) {
     if (!text.trim()) {
@@ -145,12 +148,20 @@ export default function NewArticlePage() {
       if (part.startsWith("**") && part.endsWith("**")) {
         return (
           <strong key={i} className="font-semibold text-foreground">
-            {part.slice(2, -2)}
+            {linkifyText(part.slice(2, -2), `b-${i}`)}
           </strong>
         );
       }
-      return <span key={i}>{part}</span>;
+      return <span key={i}>{linkifyText(part, `t-${i}`)}</span>;
     });
+  }
+
+  function addLink() {
+    const url = window.prompt("Paste link URL (opens with nofollow)");
+    if (!url?.trim()) return;
+    let href = url.trim();
+    if (!/^https?:\/\//i.test(href)) href = `https://${href}`;
+    insertAtCursor(href + " ", "", "");
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -213,6 +224,32 @@ export default function NewArticlePage() {
             <CardTitle className="text-base">Article Details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-5">
+
+            {/* Cover image URL */}
+            <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 p-6 text-center">
+              <ImageIcon className="h-10 w-10 mx-auto text-muted-foreground/60 mb-2" />
+              <p className="text-sm text-muted-foreground mb-3">
+                Add a cover image URL for your article (optional)
+              </p>
+              <input
+                value={coverImage}
+                onChange={(e) => setCoverImage(e.target.value)}
+                placeholder="https://… image URL"
+                className="w-full max-w-md mx-auto h-10 px-3 text-sm rounded-full border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+              {coverImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={coverImage}
+                  alt=""
+                  className="mt-3 mx-auto max-h-40 rounded-lg border border-border/50 object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = "none";
+                  }}
+                />
+              ) : null}
+            </div>
+
             {/* Title */}
             <div>
               <label className="text-sm font-medium block mb-1.5">
