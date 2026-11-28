@@ -1,132 +1,158 @@
+"use client";
+
 import Link from "next/link";
-import { Brain, Building2, GraduationCap, Sparkles, Tag } from "lucide-react";
+import {
+  Briefcase,
+  Building2,
+  ChevronRight,
+  GraduationCap,
+  ShoppingBag,
+} from "lucide-react";
 import { DailyPuzzleWidget } from "@/components/mindspace/DailyPuzzleWidget";
+import type { FeedSidebarData } from "@/lib/home/feed";
 
-type SidebarData = {
-  jobs: { id: string; title: string; country?: string | null; company_name?: string | null }[];
-  companies: { id: string; name: string; industry?: string | null; country?: string | null }[];
-  listings: { id: string; title: string; category?: string | null; price?: number | null; currency?: string | null }[];
-  articles: { id: string; title: string; category?: string | null }[];
-};
+const PUZZLES = [
+  { id: "sumbreak", name: "Sumbreak", meta: "Merge numbers", color: "bg-sky-500" },
+  { id: "memory", name: "Memory Match", meta: "Focus game", color: "bg-orange-500" },
+  { id: "words", name: "Word Search", meta: "Find words", color: "bg-amber-500" },
+  { id: "sudoku", name: "Sudoku", meta: "Logic grid", color: "bg-rose-500" },
+];
 
-function Section({
-  title,
-  icon: Icon,
-  children,
-  href,
-}: {
-  title: string;
-  icon: typeof Sparkles;
-  children: React.ReactNode;
-  href?: string;
-}) {
+export function RightSidebar({ data }: { data: FeedSidebarData }) {
   return (
-    <div className="rounded-2xl surface-elevated p-4">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <Icon className="h-4 w-4 text-primary" />
-          <h3 className="text-sm font-semibold">{title}</h3>
+    <div className="space-y-3 sticky top-16">
+      {/* Today's puzzles — LinkedIn games style */}
+      <div className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden">
+        <div className="px-4 pt-4 pb-2">
+          <h3 className="text-base font-semibold">Today&apos;s puzzles</h3>
         </div>
-        {href ? (
-          <Link href={href} className="text-[11px] font-medium text-primary hover:underline">
-            See all
+        <ul>
+          {PUZZLES.map((p) => (
+            <li key={p.id}>
+              <Link
+                href={`/mindspace?game=${p.id}`}
+                className="flex items-center gap-3 px-4 py-2.5 hover:bg-muted/50 transition"
+              >
+                <span
+                  className={`h-10 w-10 rounded-lg ${p.color} text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-sm`}
+                >
+                  {p.name.slice(0, 1)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold truncate">{p.name}</p>
+                  <p className="text-xs text-muted-foreground">{p.meta}</p>
+                </div>
+                <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="border-t border-border/40 px-4 py-2.5">
+          <Link
+            href="/mindspace"
+            className="text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            Show more
           </Link>
-        ) : null}
+        </div>
       </div>
-      <div className="space-y-2">{children}</div>
+
+      <DailyPuzzleWidget />
+
+      {data.jobs.length > 0 && (
+        <Section
+          title="Trending jobs"
+          href="/jobs"
+          icon={Briefcase}
+          items={data.jobs.map((j) => ({
+            id: j.id,
+            title: j.job_title ?? j.title,
+            sub: j.company_name ?? j.country ?? "Job",
+            href: `/jobs/${j.id}`,
+          }))}
+        />
+      )}
+
+      {data.companies.length > 0 && (
+        <Section
+          title="Companies hiring"
+          href="/companies"
+          icon={Building2}
+          items={data.companies.map((c) => ({
+            id: c.id,
+            title: c.name,
+            sub: c.city ?? c.industry ?? "Company",
+            href: c.slug ? `/companies/${c.slug}` : "/companies",
+          }))}
+        />
+      )}
+
+      {data.listings.length > 0 && (
+        <Section
+          title="Featured business"
+          href="/business"
+          icon={ShoppingBag}
+          items={data.listings.map((l) => ({
+            id: l.id,
+            title: l.title,
+            sub: l.city ?? l.category ?? "Listing",
+            href: `/business/${l.id}`,
+          }))}
+        />
+      )}
+
+      {data.articles.length > 0 && (
+        <Section
+          title="Learning"
+          href="/education"
+          icon={GraduationCap}
+          items={data.articles.map((a) => ({
+            id: a.id,
+            title: a.title,
+            sub: a.category ?? "Article",
+            href: `/articles/${a.id}`,
+          }))}
+        />
+      )}
     </div>
   );
 }
 
-export function RightSidebar({ data }: { data: SidebarData }) {
+function Section({
+  title,
+  href,
+  icon: Icon,
+  items,
+}: {
+  title: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  items: { id: string; title: string; sub: string; href: string }[];
+}) {
   return (
-    <aside className="space-y-4 sticky top-[4.25rem]">
-      <DailyPuzzleWidget />
-
-      <Section title="Trending jobs" icon={Sparkles} href="/jobs">
-        {(data.jobs.length ? data.jobs : []).map((j) => (
-          <Link
-            key={j.id}
-            href={`/jobs/${j.id}`}
-            className="block rounded-xl px-2 py-1.5 hover:bg-muted/50 transition"
-          >
-            <p className="text-sm font-medium text-foreground line-clamp-1">{j.title}</p>
-            <p className="text-[11px] text-muted-foreground line-clamp-1">
-              {[j.company_name, j.country].filter(Boolean).join(" · ")}
-            </p>
-          </Link>
-        ))}
-        {!data.jobs.length ? (
-          <p className="text-xs text-muted-foreground px-2">No jobs yet.</p>
-        ) : null}
-      </Section>
-
-      <Section title="Companies" icon={Building2} href="/companies">
-        {(data.companies.length ? data.companies : []).map((c) => (
-          <Link
-            key={c.id}
-            href={`/companies/${c.id}`}
-            className="block rounded-xl px-2 py-1.5 hover:bg-muted/50 transition"
-          >
-            <p className="text-sm font-medium line-clamp-1">{c.name}</p>
-            <p className="text-[11px] text-muted-foreground line-clamp-1">
-              {[c.industry, c.country].filter(Boolean).join(" · ")}
-            </p>
-          </Link>
-        ))}
-        {!data.companies.length ? (
-          <p className="text-xs text-muted-foreground px-2">No companies yet.</p>
-        ) : null}
-      </Section>
-
-      <Section title="Featured listings" icon={Tag} href="/business">
-        {(data.listings.length ? data.listings : []).map((l) => (
-          <Link
-            key={l.id}
-            href={`/business/${l.id}`}
-            className="block rounded-xl px-2 py-1.5 hover:bg-muted/50 transition"
-          >
-            <p className="text-sm font-medium line-clamp-1">{l.title}</p>
-            <p className="text-[11px] text-muted-foreground line-clamp-1 capitalize">
-              {l.category?.replace(/_/g, " ")}
-              {l.price != null ? ` · ${l.currency ?? ""} ${l.price}` : ""}
-            </p>
-          </Link>
-        ))}
-        {!data.listings.length ? (
-          <p className="text-xs text-muted-foreground px-2">No listings yet.</p>
-        ) : null}
-      </Section>
-
-      <Section title="Learning" icon={GraduationCap} href="/education">
-        {(data.articles.length ? data.articles : []).map((a) => (
-          <Link
-            key={a.id}
-            href={`/education/${a.id}`}
-            className="block rounded-xl px-2 py-1.5 hover:bg-muted/50 transition"
-          >
-            <p className="text-sm font-medium line-clamp-2">{a.title}</p>
-          </Link>
-        ))}
-        {!data.articles.length ? (
-          <p className="text-xs text-muted-foreground px-2">No articles yet.</p>
-        ) : null}
-      </Section>
-
-      <div className="rounded-2xl border border-border/50 bg-muted/20 p-3">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-          Sponsored
-        </p>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          Promote jobs, listings, and brands with Hunared Premium Ads.
-        </p>
-        <Link
-          href="/dashboard/premium-ads"
-          className="inline-block mt-2 text-[11px] font-semibold text-primary hover:underline"
-        >
-          Learn more →
+    <div className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden">
+      <div className="flex items-center justify-between px-4 pt-4 pb-2">
+        <h3 className="text-sm font-semibold flex items-center gap-1.5">
+          <Icon className="h-3.5 w-3.5 text-primary" />
+          {title}
+        </h3>
+        <Link href={href} className="text-xs font-medium text-primary hover:underline">
+          See all
         </Link>
       </div>
-    </aside>
+      <ul className="px-2 pb-2">
+        {items.slice(0, 4).map((it) => (
+          <li key={it.id}>
+            <Link
+              href={it.href}
+              className="block rounded-lg px-2 py-2 hover:bg-muted/50 transition"
+            >
+              <p className="text-sm font-medium line-clamp-1">{it.title}</p>
+              <p className="text-[11px] text-muted-foreground line-clamp-1">{it.sub}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

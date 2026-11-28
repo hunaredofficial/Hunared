@@ -2,19 +2,18 @@
 
 import Link from "next/link";
 import {
+  Bell,
   Bookmark,
-  Brain,
   Briefcase,
   Building2,
   LayoutDashboard,
   MessageSquare,
-  Settings,
   ShoppingBag,
-  Bell,
+  UserRound,
   Users,
 } from "lucide-react";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@clerk/nextjs";
 
 const LINKS = [
   { href: "/dashboard", label: "My Dashboard", icon: LayoutDashboard },
@@ -22,59 +21,75 @@ const LINKS = [
   { href: "/dashboard/business", label: "My Listings", icon: ShoppingBag },
   { href: "/dashboard/jobs", label: "My Jobs", icon: Briefcase },
   { href: "/companies", label: "Companies", icon: Building2 },
-  { href: "/candidates", label: "Talent", icon: Users },
+  { href: "/candidates", label: "Talent", icon: UserRound },
   { href: "/following", label: "Following", icon: Users },
-  { href: "/dashboard/messages", label: "Messages", icon: MessageSquare },
-  { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
-  { href: "/mindspace", label: "MindSpace", icon: Brain },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings },
+  { href: "/messages", label: "Messages", icon: MessageSquare },
+  { href: "/notifications", label: "Notifications", icon: Bell },
 ];
 
 export function LeftSidebar() {
   const { isSignedIn } = useAuth();
+  const { user } = useUser();
+  const name = user?.fullName || user?.firstName || "Guest";
+  const avatar = user?.imageUrl;
 
   return (
-    <aside className="space-y-4 sticky top-[4.25rem]">
-      <div className="rounded-2xl surface-elevated p-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-          Quick access
-        </p>
-        <nav className="space-y-0.5">
-          {LINKS.map((item) => (
-            <Link
-              key={item.href + item.label}
-              href={
-                !isSignedIn && item.href.startsWith("/dashboard")
-                  ? "/sign-in"
-                  : item.href
-              }
-              className={cn(
-                "flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm text-muted-foreground",
-                "hover:bg-muted/60 hover:text-foreground transition-colors"
-              )}
-            >
-              <item.icon className="h-4 w-4 shrink-0 opacity-80" />
-              <span className="font-medium">{item.label}</span>
+    <div className="space-y-3 sticky top-16">
+      <div className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden">
+        <div className="h-14 bg-gradient-to-r from-primary/25 via-primary/10 to-transparent" />
+        <div className="px-4 pb-4 -mt-6">
+          <div className="h-14 w-14 rounded-full border-2 border-card bg-muted overflow-hidden mb-2">
+            {avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={avatar} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <div className="h-full w-full flex items-center justify-center text-lg font-semibold text-muted-foreground">
+                {name.slice(0, 1).toUpperCase()}
+              </div>
+            )}
+          </div>
+          {isSignedIn ? (
+            <>
+              <p className="text-sm font-semibold truncate">{name}</p>
+              <Link
+                href="/dashboard/profile"
+                className="text-xs text-primary hover:underline"
+              >
+                View profile
+              </Link>
+            </>
+          ) : (
+            <Link href="/sign-in" className="text-sm font-semibold text-primary hover:underline">
+              Sign in to personalize
             </Link>
-          ))}
-        </nav>
+          )}
+        </div>
       </div>
 
-      <div className="rounded-2xl border border-violet-500/25 bg-gradient-to-br from-violet-600/15 via-card to-card p-4">
-        <div className="flex items-center gap-2 mb-1">
-          <Brain className="h-4 w-4 text-violet-300" />
-          <p className="text-sm font-semibold text-foreground">MindSpace</p>
-        </div>
-        <p className="text-xs text-muted-foreground leading-relaxed mb-3">
-          Take a short break. Refresh your mind with daily puzzles.
+      <nav className="rounded-xl border border-border/50 bg-card shadow-sm p-2">
+        <p className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Quick access
         </p>
-        <Link
-          href="/mindspace"
-          className="inline-flex text-xs font-semibold text-violet-300 hover:underline"
-        >
-          Open MindSpace →
-        </Link>
-      </div>
-    </aside>
+        <ul className="space-y-0.5">
+          {LINKS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-muted-foreground",
+                    "hover:bg-muted/60 hover:text-foreground transition"
+                  )}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
   );
 }

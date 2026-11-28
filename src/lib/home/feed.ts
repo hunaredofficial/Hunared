@@ -328,7 +328,7 @@ export async function getFeedSidebarData() {
       .limit(5),
     supabase
       .from("companies")
-      .select("id, name, industry, logo_url, headquarters_country")
+      .select("id, name, slug, industry, logo_url, headquarters_country, city")
       .order("created_at", { ascending: false })
       .limit(5),
     supabase
@@ -349,13 +349,18 @@ export async function getFeedSidebarData() {
     jobs: (jobs.data ?? []).map((j) => ({
       id: j.id,
       title: j.job_title,
+      job_title: j.job_title,
       country: j.country,
+      city: null as string | null,
       company_name: j.company_name,
     })),
     companies: (companies.data ?? []).map((c) => ({
       id: c.id,
       name: c.name,
+      slug: (c as { slug?: string | null }).slug ?? null,
+      logo_url: (c as { logo_url?: string | null }).logo_url ?? null,
       industry: Array.isArray(c.industry) ? c.industry[0] : (c.industry as string | null),
+      city: (c as { city?: string | null }).city ?? null,
       country: c.headquarters_country,
     })),
     listings: listings.data ?? [],

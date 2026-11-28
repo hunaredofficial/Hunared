@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  Briefcase,
   Calendar,
   FileText,
   HelpCircle,
@@ -11,20 +10,13 @@ import {
   Loader2,
   MessageCircle,
   PenSquare,
-  ShoppingBag,
+  Video,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-
-const SHORTCUTS = [
-  { href: "/dashboard/jobs/new", label: "Job", icon: Briefcase },
-  { href: "/dashboard/business/new", label: "Listing", icon: ShoppingBag },
-  { href: "/dashboard/articles/new", label: "Article", icon: FileText },
-  { href: "/post", label: "Full post", icon: PenSquare },
-];
 
 const POST_TYPES = [
   { id: "update", label: "Update", icon: PenSquare },
@@ -35,6 +27,7 @@ const POST_TYPES = [
 
 export function CreatePostBar() {
   const { isSignedIn } = useAuth();
+  const { user } = useUser();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -42,6 +35,9 @@ export function CreatePostBar() {
   const [postType, setPostType] =
     useState<(typeof POST_TYPES)[number]["id"]>("update");
   const [posting, setPosting] = useState(false);
+
+  const avatar = user?.imageUrl;
+  const name = user?.fullName || user?.firstName || "You";
 
   async function publish() {
     if (!isSignedIn) {
@@ -69,100 +65,126 @@ export function CreatePostBar() {
         toast.error(data.error ?? "Could not post");
         return;
       }
-      toast.success("Posted to the community feed");
+      toast.success("Posted");
       setText("");
       setTitle("");
-      setPostType("update");
       setOpen(false);
-      router.refresh();
+      window.dispatchEvent(new CustomEvent("hunared:feed-refresh"));
+    } catch {
+      toast.error("Could not post");
     } finally {
       setPosting(false);
     }
   }
 
   return (
-    <div className="rounded-2xl surface-elevated p-3 sm:p-4">
-      <div className="flex items-center gap-3">
-        <div className="h-10 w-10 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
-          <ImageIcon className="h-4 w-4 text-primary" />
+    <div className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden">
+      {/* Start a post row */}
+      <div className="p-3 sm:p-4 flex items-center gap-3">
+        <div className="h-12 w-12 rounded-full bg-muted overflow-hidden shrink-0 border border-border/40">
+          {avatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatar} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <div className="h-full w-full flex items-center justify-center text-sm font-semibold text-muted-foreground">
+              {name.slice(0, 1).toUpperCase()}
+            </div>
+          )}
         </div>
         <button
           type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="flex-1 rounded-full border border-border/70 bg-muted/40 px-4 py-2.5 text-left text-sm text-muted-foreground hover:bg-muted/70 hover:text-foreground transition"
+          onClick={() => {
+            if (!isSignedIn) {
+              router.push("/sign-in");
+              return;
+            }
+            setOpen((o) => !o);
+          }}
+          className="flex-1 h-12 rounded-full border border-border/70 bg-muted/40 hover:bg-muted/70 px-4 text-left text-sm text-muted-foreground transition"
         >
-          Share an update, question, or discussion…
+          Start a post
         </button>
-        <Button size="sm" className="hidden sm:inline-flex h-9 rounded-full px-4" asChild>
-          <Link href="/post">Post</Link>
-        </Button>
       </div>
 
-      {open ? (
-        <div className="mt-3 space-y-3">
+      {/* Quick media-style actions */}
+      <div className="px-3 pb-3 flex flex-wrap items-center justify-around gap-1 border-t border-border/40 pt-2">
+        <button
+          type="button"
+          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 transition"
+          onClick={() => {
+            if (!isSignedIn) router.push("/sign-in");
+            else setOpen(true);
+          }}
+        >
+          <Video className="h-5 w-5 text-emerald-500" />
+          Video
+        </button>
+        <button
+          type="button"
+          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 transition"
+          onClick={() => {
+            if (!isSignedIn) router.push("/sign-in");
+            else setOpen(true);
+          }}
+        >
+          <ImageIcon className="h-5 w-5 text-sky-500" />
+          Photo
+        </button>
+        <Link
+          href="/dashboard/articles/new"
+          className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted/60 transition"
+        >
+          <FileText className="h-5 w-5 text-orange-500" />
+          Write article
+        </Link>
+      </div>
+
+      {open && (
+        <div className="border-t border-border/50 p-4 space-y-3 bg-card">
           <div className="flex flex-wrap gap-1.5">
-            {POST_TYPES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setPostType(t.id)}
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition",
-                  postType === t.id
-                    ? "border-primary bg-primary/15 text-foreground"
-                    : "border-border text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <t.icon className="h-3 w-3" />
-                {t.label}
-              </button>
-            ))}
+            {POST_TYPES.map((t) => {
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setPostType(t.id)}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition",
+                    postType === t.id
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-border/60 text-muted-foreground hover:bg-muted/50"
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {t.label}
+                </button>
+              );
+            })}
           </div>
-          {(postType === "event" || postType === "discussion") && (
-            <input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={postType === "event" ? "Event title" : "Topic title (optional)"}
-              className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-            />
-          )}
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Title (optional)"
+            className="w-full h-10 rounded-lg border border-border/60 bg-background px-3 text-sm"
+          />
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
-            rows={3}
-            placeholder={
-              postType === "question"
-                ? "What would you like to ask the community?"
-                : postType === "event"
-                  ? "Event details, date, location…"
-                  : "Share with the Hunared community…"
-            }
-            className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
+            rows={4}
+            placeholder="What do you want to talk about?"
+            className="w-full rounded-lg border border-border/60 bg-background px-3 py-2.5 text-sm resize-y min-h-[100px]"
           />
           <div className="flex justify-end gap-2">
-            <Button size="sm" variant="ghost" onClick={() => setOpen(false)}>
+            <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button size="sm" onClick={publish} disabled={posting}>
-              {posting ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
-              Publish
+            <Button size="sm" className="rounded-full px-5" disabled={posting} onClick={publish}>
+              {posting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Post"}
             </Button>
           </div>
         </div>
-      ) : null}
-
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {SHORTCUTS.map((s) => (
-          <Link
-            key={s.label}
-            href={s.href}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-background/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:border-border transition"
-          >
-            <s.icon className="h-3.5 w-3.5" />
-            {s.label}
-          </Link>
-        ))}
-      </div>
+      )}
     </div>
   );
 }

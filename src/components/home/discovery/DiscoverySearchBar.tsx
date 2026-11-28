@@ -35,13 +35,13 @@ export function DiscoverySearchBar() {
   }
 
   return (
-    <div className="border-b border-border/50 bg-card/40">
+    <div className="border-b border-border/40 bg-background">
       <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-6 py-3">
         <form
           onSubmit={onSubmit}
           className={cn(
             "flex flex-col lg:flex-row lg:items-stretch gap-2",
-            "rounded-2xl border border-border/70 bg-card/90 p-2 shadow-md surface-elevated"
+            "rounded-2xl border border-border/70 bg-background/80 p-2 shadow-sm"
           )}
         >
           {/* Keyword */}
