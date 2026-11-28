@@ -35,7 +35,7 @@ export function LeftSidebar() {
 
   return (
     <aside className="space-y-4 sticky top-[4.25rem]">
-      <div className="rounded-2xl border border-border/60 bg-card/80 p-4 shadow-sm">
+      <div className="rounded-2xl surface-elevated p-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
           Quick access
         </p>
@@ -60,9 +60,9 @@ export function LeftSidebar() {
         </nav>
       </div>
 
-      <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
+      <div className="rounded-2xl border border-violet-500/25 bg-gradient-to-br from-violet-600/15 via-card to-card p-4">
         <div className="flex items-center gap-2 mb-1">
-          <Brain className="h-4 w-4 text-primary" />
+          <Brain className="h-4 w-4 text-violet-300" />
           <p className="text-sm font-semibold text-foreground">MindSpace</p>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed mb-3">
@@ -70,7 +70,7 @@ export function LeftSidebar() {
         </p>
         <Link
           href="/mindspace"
-          className="inline-flex text-xs font-semibold text-primary hover:underline"
+          className="inline-flex text-xs font-semibold text-violet-300 hover:underline"
         >
           Open MindSpace →
         </Link>

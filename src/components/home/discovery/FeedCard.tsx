@@ -141,8 +141,8 @@ export function FeedCard({ item }: { item: FeedItem }) {
       : null;
 
   return (
-    <article className="rounded-2xl border border-border/60 bg-card/80 shadow-sm overflow-hidden transition hover:border-border">
-      <div className="p-4 sm:p-5 space-y-3">
+    <article className="rounded-2xl surface-feed-card overflow-hidden transition">
+      <div className="p-4 sm:p-5 space-y-3.5">
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0 ring-1 ring-border/50">
             {item.authorImage || item.image ? (

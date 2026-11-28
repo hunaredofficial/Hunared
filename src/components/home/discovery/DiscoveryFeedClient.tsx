@@ -100,7 +100,7 @@ export function DiscoveryFeedClient({
             className={cn(
               "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition",
               type === f.id
-                ? "border-primary bg-primary/15 text-foreground"
+                ? "border-primary/50 bg-primary/15 text-foreground shadow-sm"
                 : "border-border/60 bg-card text-muted-foreground hover:text-foreground"
             )}
           >

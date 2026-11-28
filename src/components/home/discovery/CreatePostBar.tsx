@@ -81,7 +81,7 @@ export function CreatePostBar() {
   }
 
   return (
-    <div className="rounded-2xl border border-border/60 bg-card/80 p-3 sm:p-4 shadow-sm">
+    <div className="rounded-2xl surface-elevated p-3 sm:p-4">
       <div className="flex items-center gap-3">
         <div className="h-10 w-10 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
           <ImageIcon className="h-4 w-4 text-primary" />

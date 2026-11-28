@@ -154,6 +154,10 @@
 
   --premium: oklch(0.78 0.12 85);
   --premium-foreground: oklch(0.22 0.04 85);
+
+  /* Brand gold — logo / premium moments only (not primary UI) */
+  --brand-gold: oklch(0.82 0.14 90);
+  --brand-gold-muted: oklch(0.82 0.14 90 / 18%);
 }
 
 /* ─── Dark — primary product surface (Premium Modern Dark) ───── */
@@ -230,6 +234,17 @@
 
   --premium: oklch(0.82 0.11 85);
   --premium-foreground: oklch(0.18 0.04 85);
+
+  --brand-gold: oklch(0.86 0.13 90);
+  --brand-gold-muted: oklch(0.86 0.13 90 / 16%);
+
+  /* MindSpace accents */
+  --ms-violet: oklch(0.7 0.18 300);
+  --ms-blue: oklch(0.72 0.16 250);
+  --ms-teal: oklch(0.72 0.13 185);
+  --ms-emerald: oklch(0.72 0.15 155);
+  --ms-orange: oklch(0.75 0.15 55);
+  --ms-coral: oklch(0.7 0.16 25);
 }
 
 /* ─── Base ───────────────────────────────────────────────────── */
@@ -471,4 +486,66 @@ datalist option {
   -webkit-text-fill-color: #FDC415;
   background-image: none;
   animation: none;
+}
+
+
+/* ─── Design System v7 — Discovery & MindSpace utilities ─────── */
+@layer utilities {
+  .surface-elevated {
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 0 oklch(1 0 0 / 3%), 0 8px 24px oklch(0 0 0 / 18%);
+  }
+  .surface-feed-card {
+    background: color-mix(in oklch, var(--card) 92%, oklch(0.22 0.02 265));
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 0 oklch(1 0 0 / 2%);
+  }
+  .surface-feed-card:hover {
+    border-color: var(--border-strong);
+  }
+  .brand-gold-text {
+    color: var(--brand-gold);
+  }
+  .brand-gold-ring {
+    box-shadow: 0 0 0 1px var(--brand-gold-muted);
+  }
+  .mindspace-card {
+    border: 1px solid oklch(1 0 0 / 10%);
+    background: linear-gradient(
+      145deg,
+      color-mix(in oklch, var(--ms-violet) 18%, var(--card)),
+      var(--card) 55%
+    );
+  }
+  .mindspace-chip-violet {
+    background: color-mix(in oklch, var(--ms-violet) 22%, transparent);
+    color: var(--ms-violet);
+    border-color: color-mix(in oklch, var(--ms-violet) 35%, transparent);
+  }
+  .mindspace-chip-blue {
+    background: color-mix(in oklch, var(--ms-blue) 22%, transparent);
+    color: var(--ms-blue);
+    border-color: color-mix(in oklch, var(--ms-blue) 35%, transparent);
+  }
+  .mindspace-chip-teal {
+    background: color-mix(in oklch, var(--ms-teal) 22%, transparent);
+    color: var(--ms-teal);
+    border-color: color-mix(in oklch, var(--ms-teal) 35%, transparent);
+  }
+  .mindspace-chip-emerald {
+    background: color-mix(in oklch, var(--ms-emerald) 22%, transparent);
+    color: var(--ms-emerald);
+    border-color: color-mix(in oklch, var(--ms-emerald) 35%, transparent);
+  }
+  .mindspace-chip-orange {
+    background: color-mix(in oklch, var(--ms-orange) 22%, transparent);
+    color: var(--ms-orange);
+    border-color: color-mix(in oklch, var(--ms-orange) 35%, transparent);
+  }
+  .mindspace-chip-coral {
+    background: color-mix(in oklch, var(--ms-coral) 22%, transparent);
+    color: var(--ms-coral);
+    border-color: color-mix(in oklch, var(--ms-coral) 35%, transparent);
+  }
 }
