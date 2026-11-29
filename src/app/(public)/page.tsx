@@ -100,8 +100,8 @@ export default async function HomePage() {
             />
           </main>
 
-          {/* Right rail — sticky; ends with site info links */}
-          <aside className="hidden lg:block sticky top-16 self-start z-[1] max-h-[calc(100vh-4.5rem)] overflow-y-auto overscroll-contain scrollbar-thin">
+          {/* Right rail — sticky (no internal scroll); info links at bottom, then stops */}
+          <aside className="hidden lg:block sticky top-16 self-start z-[1]">
             <RightSidebar data={sidebar} />
           </aside>
         </div>
