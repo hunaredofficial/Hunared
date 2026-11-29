@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { User, Upload, X, Loader2, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { uploadToCloudinary } from "@/lib/cloudinary";
+import { QUICK_ACCESS_CATALOG } from "@/components/home/discovery/LeftSidebar";
 import { cn } from "@/lib/utils";
 import { PROFESSIONS, JOB_CATEGORIES } from "@/lib/constants";
 import { MultiSelectChips } from "@/components/shared/MultiSelectChips";
@@ -120,6 +121,30 @@ export function ProfileEditForm({
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarRemoved, setAvatarRemoved] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
+  const [profileCover, setProfileCover] = useState("");
+  const [quickIds, setQuickIds] = useState<string[]>([
+    "dashboard",
+    "saved",
+    "listings",
+    "jobs",
+    "companies",
+    "talent",
+  ]);
+
+  useEffect(() => {
+    try {
+      const c = localStorage.getItem("hunared_profile_cover");
+      if (c) setProfileCover(c);
+      const q = localStorage.getItem("hunared_quick_access");
+      if (q) {
+        const parsed = JSON.parse(q) as string[];
+        if (Array.isArray(parsed) && parsed.length) setQuickIds(parsed);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   // CV
   const [cvFile, setCvFile] = useState<File | null>(null);
@@ -324,6 +349,111 @@ export function ProfileEditForm({
           >
             <Upload className="h-3.5 w-3.5 mr-1.5" /> Upload Photo
           </Button>
+        </div>
+      </div>
+
+
+      {/* Profile cover + Quick access customization */}
+      <div id="quick-access" className="w-full p-5 rounded-xl border border-border bg-card space-y-5">
+        <div>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+            Profile cover
+          </h2>
+          <p className="text-xs text-muted-foreground mb-3">
+            Background image on your homepage profile card.
+          </p>
+          {profileCover ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={profileCover}
+              alt=""
+              className="h-24 w-full rounded-lg object-cover border border-border mb-2"
+            />
+          ) : (
+            <div className="h-24 w-full rounded-lg bg-muted/50 border border-dashed border-border mb-2" />
+          )}
+          <input
+            ref={coverInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              if (f.size > 10 * 1024 * 1024) {
+                toast.error("Image must be under 10MB");
+                return;
+              }
+              try {
+                const { url } = await uploadToCloudinary(f, "hunared/covers");
+                setProfileCover(url);
+                localStorage.setItem("hunared_profile_cover", url);
+                window.dispatchEvent(new Event("hunared:profile-cover"));
+                toast.success("Cover updated");
+              } catch {
+                toast.error("Upload failed");
+              }
+              e.target.value = "";
+            }}
+          />
+          <div className="flex gap-2">
+            <Button type="button" size="sm" variant="outline" onClick={() => coverInputRef.current?.click()}>
+              <Upload className="h-3.5 w-3.5 mr-1.5" /> Upload cover
+            </Button>
+            {profileCover ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setProfileCover("");
+                  localStorage.removeItem("hunared_profile_cover");
+                  window.dispatchEvent(new Event("hunared:profile-cover"));
+                }}
+              >
+                Remove
+              </Button>
+            ) : null}
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+            Quick access
+          </h2>
+          <p className="text-xs text-muted-foreground mb-3">
+            Choose which shortcuts appear on the homepage sidebar. Select up to 8.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {QUICK_ACCESS_CATALOG.map((item) => {
+              const on = quickIds.includes(item.id);
+              return (
+                <label
+                  key={item.id}
+                  className="flex items-center gap-2 rounded-lg border border-border/60 px-3 py-2 text-sm cursor-pointer hover:bg-muted/40"
+                >
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    onChange={() => {
+                      setQuickIds((prev) => {
+                        let next: string[];
+                        if (on) next = prev.filter((x) => x !== item.id);
+                        else if (prev.length >= 8) {
+                          toast.error("Maximum 8 shortcuts");
+                          return prev;
+                        } else next = [...prev, item.id];
+                        localStorage.setItem("hunared_quick_access", JSON.stringify(next));
+                        window.dispatchEvent(new Event("hunared:quick-access"));
+                        return next;
+                      });
+                    }}
+                  />
+                  {item.label}
+                </label>
+              );
+            })}
+          </div>
         </div>
       </div>
 

@@ -10,7 +10,7 @@ export type UserRole = "admin" | "team" | "employer" | "seeker" | "personal";
 export type JobStatus = "pending" | "approved" | "rejected" | "draft" | "closed";
 export type EmploymentType = "permanent" | "temporary";
 export type ArticleStatus = "pending" | "approved";
-export type ArticleCategory = "safety_hse" | "engineering" | "career_tips" | "rights_responsibilities";
+export type ArticleCategory = string;
 export type ListingStatus = "pending" | "approved" | "rejected";
 export type ListingCategory =
   | "for_sale"

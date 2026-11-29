@@ -17,6 +17,18 @@ export function ArticleBody({ content }: { content: string }) {
       {lines.map((line, i) => {
         const t = line.trim();
 
+        const imgMatch = t.match(/^!\[(.*?)\]\((.*?)\)$/);
+        if (imgMatch) {
+          return (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={i}
+              src={imgMatch[2]}
+              alt={imgMatch[1] || "Image"}
+              className="w-full max-h-[420px] object-cover rounded-xl border border-border/50 my-4"
+            />
+          );
+        }
         if (t.startsWith("## ")) {
           return (
             <h2 key={i} className="text-xl sm:text-2xl font-bold text-foreground pt-6 pb-1">

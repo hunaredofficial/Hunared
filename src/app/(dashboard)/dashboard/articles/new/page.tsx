@@ -13,9 +13,10 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import { ARTICLE_CATEGORIES } from "@/lib/constants";
-import { Bold, Heading2, List, ListOrdered, Eye, EyeOff, ImageIcon, Link2 } from "lucide-react";
+import { ARTICLE_CATEGORIES, ARTICLE_SUBCATEGORIES } from "@/lib/constants";
+import { Bold, Heading2, List, ListOrdered, Eye, EyeOff, ImageIcon, Link2, Upload } from "lucide-react";
 import { linkifyText } from "@/lib/content/linkify";
+import { uploadToCloudinary } from "@/lib/cloudinary";
 
 const RECAPTCHA_SITE_KEY =
   process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim() || "";
@@ -30,18 +31,11 @@ export default function NewArticlePage() {
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(true);
   const [coverImage, setCoverImage] = useState("");
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const coverInputRef = useRef<HTMLInputElement>(null);
   const recaptchaRef = useRef<ReCAPTCHA>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const ARTICLE_SUBCATEGORIES = [
-    "Courses",
-    "Learning Programs",
-    "Training Programs",
-    "Certifications",
-    "Internships",
-    "Scholarships",
-    "Career Tips",
-  ];
 
   function insertAtCursor(before: string, after = "", placeholder = "") {
     const el = textareaRef.current;
@@ -190,7 +184,9 @@ export default function NewArticlePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: title.trim(),
-          content: content.trim(),
+          content: (coverImage.trim()
+            ? `![Cover](${coverImage.trim()})\n\n`
+            : "") + content.trim(),
           category,
           subcategory: subcategory || undefined,
           recaptchaToken,
@@ -225,29 +221,78 @@ export default function NewArticlePage() {
           </CardHeader>
           <CardContent className="space-y-5">
 
-            {/* Cover image URL */}
+            {/* Cover image — upload or URL */}
             <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 p-6 text-center">
-              <ImageIcon className="h-10 w-10 mx-auto text-muted-foreground/60 mb-2" />
-              <p className="text-sm text-muted-foreground mb-3">
-                Add a cover image URL for your article (optional)
-              </p>
-              <input
-                value={coverImage}
-                onChange={(e) => setCoverImage(e.target.value)}
-                placeholder="https://… image URL"
-                className="w-full max-w-md mx-auto h-10 px-3 text-sm rounded-full border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring"
-              />
               {coverImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={coverImage}
-                  alt=""
-                  className="mt-3 mx-auto max-h-40 rounded-lg border border-border/50 object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).style.display = "none";
+                  alt="Cover"
+                  className="mx-auto mb-3 max-h-48 w-full max-w-lg rounded-lg border border-border/50 object-cover"
+                />
+              ) : (
+                <ImageIcon className="h-12 w-12 mx-auto text-muted-foreground/50 mb-2" />
+              )}
+              <p className="text-sm font-medium text-foreground mb-1">
+                Cover image
+              </p>
+              <p className="text-xs text-muted-foreground mb-4">
+                Upload from your device or paste an image link
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <input
+                  ref={coverInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (file.size > 8 * 1024 * 1024) {
+                      toast.error("Image must be under 8MB");
+                      return;
+                    }
+                    setUploadingCover(true);
+                    try {
+                      const { url } = await uploadToCloudinary(file, "hunared/articles");
+                      setCoverImage(url);
+                      toast.success("Cover image uploaded");
+                    } catch {
+                      toast.error("Upload failed");
+                    } finally {
+                      setUploadingCover(false);
+                      e.target.value = "";
+                    }
                   }}
                 />
-              ) : null}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full"
+                  disabled={uploadingCover}
+                  onClick={() => coverInputRef.current?.click()}
+                >
+                  <Upload className="h-3.5 w-3.5 mr-1.5" />
+                  {uploadingCover ? "Uploading…" : "Upload from computer"}
+                </Button>
+                {coverImage ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setCoverImage("")}
+                  >
+                    Remove
+                  </Button>
+                ) : null}
+              </div>
+              <input
+                value={coverImage}
+                onChange={(e) => setCoverImage(e.target.value)}
+                placeholder="Or paste image URL"
+                className="mt-3 w-full max-w-md mx-auto h-9 px-3 text-xs rounded-full border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+              />
             </div>
 
             {/* Title */}
@@ -259,7 +304,7 @@ export default function NewArticlePage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={120}
-                placeholder="e.g. Electrical Technician — Basic Interview Notes"
+                placeholder="Article title"
                 className="w-full h-10 px-3 text-sm rounded-md border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring"
               />
               <p className="text-xs text-muted-foreground mt-1">{title.length}/120</p>
@@ -273,11 +318,14 @@ export default function NewArticlePage() {
               <Select
                 value={category}
                 onValueChange={(v: string | null) => {
-                  if (v) setCategory(v);
+                  if (v) {
+                    setCategory(v);
+                    setSubcategory("");
+                  }
                 }}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a category..." />
+                  <SelectValue placeholder="Category" />
                 </SelectTrigger>
                 <SelectContent>
                   {ARTICLE_CATEGORIES.map((c) => (
@@ -301,10 +349,10 @@ export default function NewArticlePage() {
                 }}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="e.g. Certifications, Scholarships…" />
+                  <SelectValue placeholder="Subcategory" />
                 </SelectTrigger>
                 <SelectContent>
-                  {ARTICLE_SUBCATEGORIES.map((s) => (
+                  {(ARTICLE_SUBCATEGORIES[category] ?? []).map((s) => (
                     <SelectItem key={s} value={s}>
                       {s}
                     </SelectItem>
@@ -360,21 +408,7 @@ export default function NewArticlePage() {
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   rows={22}
-                  placeholder={`## 1. Electrical Fundamentals
-
-What is voltage?
-Voltage is the electrical potential difference that causes current to flow.
-
-* Unit: Volt (V)
-* Symbol: V
-
-## 2. Ohm's Law
-
-Formula: **V = I × R**
-
-1. Identify the known values
-2. Apply the formula
-3. Solve for the unknown`}
+                  placeholder="Write your article. Use the toolbar for headings, lists, links, and bold text."
                   className="w-full px-3 py-3 text-sm rounded-md border border-input bg-background focus:outline-none focus:ring-2 focus:ring-ring resize-y font-mono leading-relaxed min-h-[320px]"
                 />
 

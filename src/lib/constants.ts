@@ -720,14 +720,38 @@ export const CATEGORY_COLORS: Record<string, string> = {
 
 export const ARTICLE_CATEGORIES = [
   { value: "safety_hse", label: "Safety & HSE" },
-  { value: "engineering", label: "Engineering" },
-  { value: "career_tips", label: "Career Tips" },
+  { value: "engineering", label: "Engineering & Technical" },
+  { value: "career_tips", label: "Career & Jobs" },
   { value: "rights_responsibilities", label: "Rights & Responsibilities" },
-  { value: "soft_skills", label: "Soft Skills" },
+  { value: "soft_skills", label: "Soft Skills & Leadership" },
   { value: "industry_news", label: "Industry News" },
+  { value: "learning_training", label: "Learning & Training" },
+  { value: "business_management", label: "Business & Management" },
+  { value: "technology_digital", label: "Technology & Digital" },
+  { value: "health_wellbeing", label: "Health & Wellbeing" },
+  { value: "construction_projects", label: "Construction & Projects" },
+  { value: "oil_gas_energy", label: "Oil, Gas & Energy" },
+  { value: "community_lifestyle", label: "Community & Lifestyle" },
 ] as const;
 
 export type ArticleCategoryValue = (typeof ARTICLE_CATEGORIES)[number]["value"];
+
+/** Subcategories keyed by article category value */
+export const ARTICLE_SUBCATEGORIES: Record<string, string[]> = {
+  safety_hse: ["Workplace Safety", "NEBOSH / Certifications", "Risk Assessment", "Emergency Response", "PPE & Compliance"],
+  engineering: ["Mechanical", "Electrical", "Civil", "Instrumentation", "Quality Control", "Maintenance"],
+  career_tips: ["Interview Tips", "CV & Applications", "Salary & Negotiation", "Career Change", "Remote Work"],
+  rights_responsibilities: ["Labour Rights", "Contracts", "Workplace Policies", "Ethics"],
+  soft_skills: ["Communication", "Leadership", "Teamwork", "Time Management", "Problem Solving"],
+  industry_news: ["Market Trends", "Regulations", "Company News", "Events"],
+  learning_training: ["Courses", "Certifications", "Internships", "Scholarships", "Workshops"],
+  business_management: ["Startups", "Operations", "Finance", "Marketing", "HR"],
+  technology_digital: ["Software", "AI & Automation", "Cybersecurity", "Data", "Tools"],
+  health_wellbeing: ["Mental Health", "Occupational Health", "Fitness", "Work-Life Balance"],
+  construction_projects: ["Site Management", "Planning", "Materials", "Handover"],
+  oil_gas_energy: ["Upstream", "Downstream", "Renewables", "HSE in Energy"],
+  community_lifestyle: ["Local Guides", "Expat Life", "Events", "Volunteer"],
+};
 
 export const ARTICLE_CATEGORY_COLORS: Record<string, string> = {
   safety_hse:
@@ -742,6 +766,20 @@ export const ARTICLE_CATEGORY_COLORS: Record<string, string> = {
     "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300",
   industry_news:
     "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
+  learning_training:
+    "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300",
+  business_management:
+    "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300",
+  technology_digital:
+    "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300",
+  health_wellbeing:
+    "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300",
+  construction_projects:
+    "bg-stone-100 text-stone-700 dark:bg-stone-900/40 dark:text-stone-300",
+  oil_gas_energy:
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300",
+  community_lifestyle:
+    "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300",
 };
 
 export const LISTING_CATEGORIES = [
@@ -1649,7 +1687,7 @@ export const LISTING_SUBCATEGORIES: Record<string, string[]> = {
 };
 
 /**
- * Shared currency codes for Jobs + Business.
+ * Shared currency codes for Jobs + Marketplace.
  * Prefer importing CURRENCIES from @/lib/currencies and mapping .code
  * in new forms. This export stays for backward compatibility.
  */
