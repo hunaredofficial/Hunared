@@ -121,30 +121,33 @@ export default async function MyPostsPage() {
     /* ignore */
   }
 
-  // Community posts (photo + updates) — optional table
+  // Community posts (photos + updates)
   try {
     const { data } = await supabase
       .from("community_posts")
-      .select("id, title, body, post_type, created_at, image_url")
+      .select("id, title, body, post_type, created_at, image_urls, status")
       .eq("author_id", userId)
       .order("created_at", { ascending: false })
       .limit(100);
     for (const p of data ?? []) {
-      const body = (p.body as string) || "";
-      const img =
-        (p.image_url as string | null) ||
-        body.match(/!\[[^\]]*\]\(([^)]+)\)/)?.[1] ||
-        null;
-      const isPhoto = !!img || p.post_type === "photo";
+      const body = ((p.body as string) || "").trim();
+      const urls = Array.isArray(p.image_urls) ? (p.image_urls as string[]) : [];
+      const mdImg = body.match(/!\[[^\]]*\]\(([^)]+)\)/)?.[1] || null;
+      const img = urls[0] || mdImg || null;
+      const textOnly = body.replace(/!\[[^\]]*\]\([^)]+\)/g, "").trim();
+      const isPhoto = urls.length > 0 || !!mdImg;
       items.push({
         id: p.id,
         kind: isPhoto ? "photo" : "update",
-        title: (p.title as string) || body.slice(0, 80) || (isPhoto ? "Photo post" : "Update"),
-        status: null,
-        subtitle: p.post_type || null,
-        href: `/`,
+        title:
+          (p.title as string) ||
+          textOnly.slice(0, 80) ||
+          (isPhoto ? "Photo post" : "Update"),
+        status: (p.status as string) || null,
+        subtitle: (p.post_type as string) || null,
+        href: `/#post-${p.id}`,
         editHref: null,
-        createdAt: p.created_at,
+        createdAt: p.created_at as string,
         imageUrl: img,
         deleteApi: `/api/community/posts/${p.id}`,
       });

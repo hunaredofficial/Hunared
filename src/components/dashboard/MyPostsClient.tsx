@@ -34,7 +34,7 @@ export type MyPostItem = {
 
 const TABS: { id: "all" | MyPostItem["kind"]; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "photo", label: "Photo" },
+  { id: "photo", label: "Photos" },
   { id: "job", label: "Jobs" },
   { id: "listing", label: "Listings" },
   { id: "article", label: "Articles" },
@@ -57,8 +57,8 @@ const CREATE_LINKS: Partial<Record<MyPostItem["kind"] | "all", { href: string; l
   listing: { href: "/dashboard/business/new", label: "New listing" },
   article: { href: "/dashboard/articles/new", label: "Write article" },
   resource: { href: "/dashboard/resources/new", label: "Add resource" },
-  update: { href: "/", label: "Post update" },
-  photo: { href: "/", label: "Post photo" },
+  update: { href: "/?compose=update", label: "Post update" },
+  photo: { href: "/?compose=photo", label: "Post photo" },
 };
 
 export function MyPostsClient({ initialItems }: { initialItems: MyPostItem[] }) {

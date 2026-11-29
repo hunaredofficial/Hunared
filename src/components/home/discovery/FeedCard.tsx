@@ -195,14 +195,21 @@ export function FeedCard({ item }: { item: FeedItem }) {
           )}
         </div>
 
-        {item.image && item.type !== "job" && item.type !== "post" ? (
-          <Link
-            href={item.href}
-            className="block rounded-xl overflow-hidden border border-border/50 bg-muted/30 aspect-[16/9] max-h-56"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.image} alt="" className="h-full w-full object-cover" loading="lazy" />
-          </Link>
+        {item.image && item.type !== "job" ? (
+          item.type === "post" ? (
+            <div className="block rounded-xl overflow-hidden border border-border/50 bg-muted/30 aspect-[16/9] max-h-72">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={item.image} alt="" className="h-full w-full object-cover" loading="lazy" />
+            </div>
+          ) : (
+            <Link
+              href={item.href}
+              className="block rounded-xl overflow-hidden border border-border/50 bg-muted/30 aspect-[16/9] max-h-56"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={item.image} alt="" className="h-full w-full object-cover" loading="lazy" />
+            </Link>
+          )
         ) : null}
 
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">

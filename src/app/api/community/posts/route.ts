@@ -51,6 +51,8 @@ export async function POST(req: Request) {
     category?: string;
     country?: string;
     city?: string;
+    image_url?: string;
+    image_urls?: string[];
   };
   try {
     body = await req.json();
@@ -58,16 +60,47 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const text = (body.body ?? "").trim();
-  if (text.length < 3) {
+  const images = Array.isArray(body.image_urls)
+    ? body.image_urls.filter((u) => typeof u === "string" && u.trim())
+    : body.image_url
+      ? [body.image_url.trim()]
+      : [];
+
+  // Strip markdown image syntax for stored text body (images go in image_urls)
+  let text = (body.body ?? "")
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, "")
+    .trim();
+
+  // If client sent only markdown image in body, extract URL
+  if (!images.length && body.body) {
+    const m = body.body.match(/!\[[^\]]*\]\(([^)]+)\)/);
+    if (m?.[1]) images.push(m[1]);
+  }
+
+  if (text.length < 1 && images.length === 0) {
     return NextResponse.json(
-      { error: "Write a short update (min 3 characters)." },
+      { error: "Write a short update or add a photo." },
       { status: 400 }
     );
   }
   if (text.length > 4000) {
     return NextResponse.json({ error: "Too long" }, { status: 400 });
   }
+  if (!text && images.length) {
+    text = " "; // body column is NOT NULL
+  }
+
+  // post_type must match schema check constraint
+  const allowed = new Set([
+    "update",
+    "question",
+    "discussion",
+    "event",
+    "article_share",
+  ]);
+  const postType = allowed.has(body.post_type || "")
+    ? (body.post_type as string)
+    : "update";
 
   const supabase = createAdminClient();
   const { data, error } = await supabase
@@ -76,16 +109,20 @@ export async function POST(req: Request) {
       author_id: userId,
       body: text,
       title: body.title?.trim() || null,
-      post_type: body.post_type || "update",
+      post_type: postType,
       category: body.category || null,
       country: body.country || null,
       city: body.city || null,
+      image_urls: images,
       status: "approved",
     })
-    .select("id, created_at")
+    .select(
+      "id, author_id, post_type, title, body, image_urls, created_at, status"
+    )
     .single();
 
   if (error) {
+    console.error("[community/posts POST]", error);
     if (/relation|does not exist/i.test(error.message)) {
       return NextResponse.json(
         {
@@ -95,8 +132,14 @@ export async function POST(req: Request) {
         { status: 503 }
       );
     }
+    if (/foreign key|profiles/i.test(error.message)) {
+      return NextResponse.json(
+        { error: "Complete your profile before posting." },
+        { status: 400 }
+      );
+    }
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ ok: true, post: data });
+  return NextResponse.json({ post: data });
 }

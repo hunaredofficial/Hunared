@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Briefcase,
   Calendar,
@@ -52,6 +52,25 @@ export function CreatePostBar() {
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const compose = params.get("compose");
+    if (compose === "photo") {
+      if (!isSignedIn) {
+        router.push("/sign-in");
+        return;
+      }
+      photoInputRef.current?.click();
+    } else if (compose === "update") {
+      if (!isSignedIn) {
+        router.push("/sign-in");
+        return;
+      }
+      setOpen(true);
+    }
+  }, [isSignedIn, router]);
+
   const avatar = user?.imageUrl;
   const name = user?.fullName || user?.firstName || "You";
 
@@ -94,17 +113,14 @@ export function CreatePostBar() {
     }
     setPosting(true);
     try {
-      const fullBody = photoUrl
-        ? `${body}${body ? "\n\n" : ""}![Photo](${photoUrl})`
-        : body;
       const res = await fetch("/api/community/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          body: fullBody,
+          body: body || (photoUrl ? " " : ""),
           title: title.trim() || undefined,
           post_type: postType,
-          image_url: photoUrl || undefined,
+          image_urls: photoUrl ? [photoUrl] : [],
         }),
       });
       const data = await res.json().catch(() => ({}));
