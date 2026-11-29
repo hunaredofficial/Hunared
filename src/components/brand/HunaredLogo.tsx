@@ -104,6 +104,15 @@ export function HunaredLogo({
     </span>
   );
 
+  function goHome(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (typeof window === "undefined") return;
+    const path = window.location.pathname;
+    if (path === "/" || path === "") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
   if (!asLink) {
     return (
       <span className="inline-flex items-center" aria-label="Hunared">
@@ -115,6 +124,7 @@ export function HunaredLogo({
   return (
     <Link
       href={href}
+      onClick={goHome}
       className="inline-flex items-center shrink-0"
       aria-label="Hunared home"
     >

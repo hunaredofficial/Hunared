@@ -81,11 +81,9 @@ export default async function HomePage() {
 
       <div className="mx-auto max-w-6xl px-3 sm:px-4 lg:px-5 py-4 lg:py-5">
         <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_300px] gap-3 lg:gap-4 items-start">
-          {/* Left — moves up then sticks; center keeps scrolling */}
-          <aside className="hidden lg:block">
-            <StickyRail>
-              <LeftSidebar />
-            </StickyRail>
+          {/* Left — locked under header; does not scroll away */}
+          <aside className="hidden lg:block sticky top-16 self-start z-[1]">
+            <LeftSidebar />
           </aside>
 
           <main className="min-w-0 space-y-3">
@@ -103,7 +101,7 @@ export default async function HomePage() {
             />
           </main>
 
-          {/* Right — scrolls up with page, then stops with Hunared info links visible */}
+          {/* Right — scrolls with center until info links reach header, then stops */}
           <aside className="hidden lg:block">
             <StickyRail>
               <RightSidebar data={sidebar} />
