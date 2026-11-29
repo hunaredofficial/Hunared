@@ -145,32 +145,44 @@ export function FeedCard({ item }: { item: FeedItem }) {
       <div className="p-4 sm:p-5 space-y-3">
         <div className="flex items-start gap-3">
           <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0 ring-1 ring-border/50">
-            {item.authorImage || item.image ? (
+            {item.authorImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={(item.authorImage || item.image) as string}
+                src={item.authorImage}
                 alt=""
                 className="h-full w-full object-cover"
               />
             ) : (
-              <Icon className="h-4 w-4 text-muted-foreground" />
+              <span className="text-xs font-semibold text-muted-foreground">
+                {(item.authorName || "H").slice(0, 1).toUpperCase()}
+              </span>
             )}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold text-foreground truncate">
-                {item.authorName ?? "Hunared"}
+                {item.authorName ?? "Member"}
               </span>
-              <Badge variant="outline" className={cn("text-[10px] font-medium border", meta.accent)}>
-                {meta.label}
-              </Badge>
+              {(() => {
+                const isPhotoPost = item.type === "post" && !!item.image;
+                const label = isPhotoPost
+                  ? "Photo"
+                  : item.type === "post"
+                    ? "Update"
+                    : meta.label;
+                const accent = isPhotoPost
+                  ? "bg-sky-500/15 text-sky-400 border-sky-500/25"
+                  : item.type === "post"
+                    ? "bg-fuchsia-500/15 text-fuchsia-400 border-fuchsia-500/25"
+                    : meta.accent;
+                return (
+                  <Badge variant="outline" className={cn("text-[10px] font-medium border", accent)}>
+                    {label}
+                  </Badge>
+                );
+              })()}
               <span className="text-[11px] text-muted-foreground">{timeAgo(item.createdAt)}</span>
             </div>
-            {item.category ? (
-              <p className="text-[11px] text-muted-foreground mt-0.5 capitalize">
-                {String(item.category).replace(/_/g, " ")}
-              </p>
-            ) : null}
           </div>
         </div>
 

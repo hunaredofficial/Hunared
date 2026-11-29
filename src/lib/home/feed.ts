@@ -289,7 +289,7 @@ export async function getDiscoveryFeedPage(opts: PageOpts = {}): Promise<{
       description: textOnly.slice(0, 400) || null,
       href: `/#post-${p.id}`,
       image: img,
-      category: p.category || p.post_type || "Update",
+      category: img ? "Photo" : p.category || p.post_type || "Update",
       location: [p.city, p.country].filter(Boolean).join(", ") || null,
       createdAt: p.created_at,
       authorName: author?.full_name || "Member",
