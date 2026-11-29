@@ -80,9 +80,10 @@ export default async function HomePage() {
 
       <div className="mx-auto max-w-6xl px-3 sm:px-4 lg:px-5 py-4 lg:py-5">
         <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_300px] gap-3 lg:gap-4 items-start">
-          <div className="hidden lg:block">
+          {/* Left rail — locked / sticky while feed scrolls */}
+          <aside className="hidden lg:block sticky top-16 self-start z-[1]">
             <LeftSidebar />
-          </div>
+          </aside>
 
           <main className="min-w-0 space-y-3">
             <CreatePostBar />
@@ -99,9 +100,10 @@ export default async function HomePage() {
             />
           </main>
 
-          <div className="hidden lg:block">
+          {/* Right rail — sticky; ends with site info links */}
+          <aside className="hidden lg:block sticky top-16 self-start z-[1] max-h-[calc(100vh-4.5rem)] overflow-y-auto overscroll-contain scrollbar-thin">
             <RightSidebar data={sidebar} />
-          </div>
+          </aside>
         </div>
 
         <div className="lg:hidden mt-4 grid grid-cols-2 gap-2">

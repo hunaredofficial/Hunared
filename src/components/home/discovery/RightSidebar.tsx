@@ -43,9 +43,23 @@ const PUZZLES = [
   },
 ];
 
+const RAIL_LINKS = [
+  { href: "/about", label: "About" },
+  { href: "/help", label: "Help Center" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/contact", label: "Contact" },
+  { href: "/jobs", label: "Jobs" },
+  { href: "/business", label: "Business" },
+  { href: "/companies", label: "Companies" },
+  { href: "/candidates", label: "Talent" },
+  { href: "/education", label: "Learning" },
+  { href: "/mindspace", label: "MindSpace" },
+];
+
 export function RightSidebar({ data }: { data: FeedSidebarData }) {
   return (
-    <div className="space-y-3 sticky top-16">
+    <div className="space-y-3">
       <div className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden">
         <div className="px-4 pt-4 pb-2">
           <h3 className="text-base font-semibold">Today&apos;s puzzles</h3>
@@ -89,8 +103,13 @@ export function RightSidebar({ data }: { data: FeedSidebarData }) {
           icon={Briefcase}
           items={data.jobs.map((j) => ({
             id: j.id,
-            title: j.job_title ?? j.title,
-            sub: j.company_name ?? j.location ?? null,
+            title: (j as { job_title?: string; title?: string }).job_title ??
+              (j as { title?: string }).title ??
+              "Job",
+            sub:
+              (j as { company_name?: string; location?: string }).company_name ??
+              (j as { location?: string }).location ??
+              null,
             href: `/jobs/${j.id}`,
           }))}
         />
@@ -98,13 +117,13 @@ export function RightSidebar({ data }: { data: FeedSidebarData }) {
 
       {data.listings.length > 0 && (
         <Section
-          title="Marketplace picks"
+          title="Business picks"
           href="/business"
           icon={ShoppingBag}
           items={data.listings.map((l) => ({
             id: l.id,
             title: l.title,
-            sub: l.price != null ? String(l.price) : l.city,
+            sub: l.price != null ? String(l.price) : l.city ?? null,
             href: `/business/${l.id}`,
           }))}
         />
@@ -117,8 +136,14 @@ export function RightSidebar({ data }: { data: FeedSidebarData }) {
           icon={Building2}
           items={data.companies.map((c) => ({
             id: c.id,
-            title: c.name ?? c.company_name ?? "Company",
-            sub: c.industry ?? c.city ?? null,
+            title:
+              (c as { name?: string; company_name?: string }).name ??
+              (c as { company_name?: string }).company_name ??
+              "Company",
+            sub:
+              (c as { industry?: string; city?: string }).industry ??
+              (c as { city?: string }).city ??
+              null,
             href: `/companies/${c.id}`,
           }))}
         />
@@ -137,6 +162,33 @@ export function RightSidebar({ data }: { data: FeedSidebarData }) {
           }))}
         />
       )}
+
+      {/* Site info links — end of right rail (LinkedIn-style) */}
+      <div className="px-1 pt-1 pb-6">
+        <nav
+          aria-label="Site"
+          className="flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-muted-foreground justify-center text-center leading-relaxed"
+        >
+          {RAIL_LINKS.map((l, i) => (
+            <span key={l.href} className="inline-flex items-center gap-2">
+              <Link
+                href={l.href}
+                className="hover:text-primary hover:underline underline-offset-2"
+              >
+                {l.label}
+              </Link>
+              {i < RAIL_LINKS.length - 1 ? (
+                <span className="text-border/80" aria-hidden>
+                  ·
+                </span>
+              ) : null}
+            </span>
+          ))}
+        </nav>
+        <p className="mt-2 text-center text-[11px] text-muted-foreground/80">
+          Hunared © {new Date().getFullYear()}
+        </p>
+      </div>
     </div>
   );
 }
