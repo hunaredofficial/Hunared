@@ -118,17 +118,17 @@ export function CreatePostBar() {
         </button>
       </div>
 
-      {/* Single row — no wrap */}
-      <div className="px-2 pb-3 flex flex-nowrap items-center justify-between sm:justify-around gap-1 border-t border-border/40 pt-2 overflow-x-auto">
+      {/* Icon on top, label under — no horizontal scroll */}
+      <div className="px-2 pb-3 grid grid-cols-6 gap-1 border-t border-border/40 pt-2">
         {ACTIONS.map((a) => {
           const Icon = a.icon;
           const className =
-            "inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-xs sm:text-sm font-medium text-muted-foreground hover:bg-muted/60 transition shrink-0 whitespace-nowrap";
+            "flex flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[11px] sm:text-xs font-medium text-muted-foreground hover:bg-muted/60 transition";
           if (a.href) {
             return (
               <Link key={a.label} href={a.href} className={className}>
-                <Icon className={cn("h-4 w-4 sm:h-5 sm:w-5", a.color)} />
-                {a.label}
+                <Icon className={cn("h-5 w-5", a.color)} />
+                <span>{a.label}</span>
               </Link>
             );
           }
@@ -145,8 +145,8 @@ export function CreatePostBar() {
                 setOpen(true);
               }}
             >
-              <Icon className={cn("h-4 w-4 sm:h-5 sm:w-5", a.color)} />
-              {a.label}
+              <Icon className={cn("h-5 w-5", a.color)} />
+              <span>{a.label}</span>
             </button>
           );
         })}
