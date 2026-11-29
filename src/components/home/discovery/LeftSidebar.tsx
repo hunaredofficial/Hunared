@@ -55,18 +55,7 @@ export function LeftSidebar() {
   const [cover, setCover] = useState<string>("");
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(LS_QUICK);
-      if (raw) {
-        const parsed = JSON.parse(raw) as string[];
-        if (Array.isArray(parsed) && parsed.length) setIds(parsed);
-      }
-      const c = localStorage.getItem(LS_COVER);
-      if (c) setCover(c);
-    } catch {
-      /* ignore */
-    }
-    const onStorage = () => {
+    const load = () => {
       try {
         const raw = localStorage.getItem(LS_QUICK);
         if (raw) {
@@ -79,13 +68,14 @@ export function LeftSidebar() {
         /* ignore */
       }
     };
-    window.addEventListener("storage", onStorage);
-    window.addEventListener("hunared:quick-access", onStorage);
-    window.addEventListener("hunared:profile-cover", onStorage);
+    load();
+    window.addEventListener("storage", load);
+    window.addEventListener("hunared:quick-access", load);
+    window.addEventListener("hunared:profile-cover", load);
     return () => {
-      window.removeEventListener("storage", onStorage);
-      window.removeEventListener("hunared:quick-access", onStorage);
-      window.removeEventListener("hunared:profile-cover", onStorage);
+      window.removeEventListener("storage", load);
+      window.removeEventListener("hunared:quick-access", load);
+      window.removeEventListener("hunared:profile-cover", load);
     };
   }, []);
 
@@ -97,11 +87,11 @@ export function LeftSidebar() {
     <div className="space-y-3 sticky top-16">
       <div className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden">
         <div
-          className="h-14 bg-gradient-to-r from-primary/25 via-primary/10 to-transparent bg-cover bg-center"
+          className="h-16 bg-gradient-to-r from-primary/30 via-primary/10 to-transparent bg-cover bg-center"
           style={cover ? { backgroundImage: `url(${cover})` } : undefined}
         />
-        <div className="px-4 pb-4 -mt-6">
-          <div className="h-14 w-14 rounded-full border-2 border-card bg-muted overflow-hidden mb-2">
+        <div className="px-4 pb-4 -mt-7">
+          <div className="h-14 w-14 rounded-full border-2 border-card bg-muted overflow-hidden mb-2 shadow-sm">
             {avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={avatar} alt="" className="h-full w-full object-cover" />
@@ -114,10 +104,7 @@ export function LeftSidebar() {
           {isSignedIn ? (
             <>
               <p className="text-sm font-semibold truncate">{name}</p>
-              <Link
-                href="/dashboard/profile"
-                className="text-xs text-primary hover:underline"
-              >
+              <Link href="/dashboard/profile" className="text-xs text-primary hover:underline">
                 View profile
               </Link>
             </>

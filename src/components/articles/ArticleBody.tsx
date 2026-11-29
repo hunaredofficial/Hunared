@@ -1,10 +1,5 @@
 import { linkifyText } from "@/lib/content/linkify";
 
-/**
- * Renders article content with the same rules as the write-article live preview:
- * # / ## headings, * / - bullets, 1. numbered lists, **bold**
- * External links always use rel="nofollow noopener noreferrer".
- */
 export function ArticleBody({ content }: { content: string }) {
   if (!content?.trim()) {
     return <p className="text-muted-foreground italic">No content.</p>;
@@ -29,6 +24,7 @@ export function ArticleBody({ content }: { content: string }) {
             />
           );
         }
+
         if (t.startsWith("## ")) {
           return (
             <h2 key={i} className="text-xl sm:text-2xl font-bold text-foreground pt-6 pb-1">
@@ -65,9 +61,7 @@ export function ArticleBody({ content }: { content: string }) {
             </div>
           );
         }
-        if (!t) {
-          return <div key={i} className="h-3" />;
-        }
+        if (!t) return <div key={i} className="h-3" />;
         return (
           <p key={i} className="text-foreground/90 py-1">
             {formatInline(line, i)}
