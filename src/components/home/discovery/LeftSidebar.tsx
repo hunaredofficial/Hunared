@@ -22,8 +22,8 @@ import { cn } from "@/lib/utils";
 export const QUICK_ACCESS_CATALOG = [
   { id: "dashboard", href: "/dashboard", label: "My Dashboard", icon: LayoutDashboard },
   { id: "saved", href: "/dashboard/saved", label: "Saved", icon: Bookmark },
-  { id: "listings", href: "/dashboard/business", label: "My Listings", icon: ShoppingBag },
-  { id: "jobs", href: "/dashboard/jobs", label: "My Jobs", icon: Briefcase },
+  { id: "listings", href: "/dashboard/posts", label: "My Posts", icon: ShoppingBag },
+  { id: "jobs", href: "/dashboard/posts", label: "My Posts", icon: Briefcase },
   { id: "companies", href: "/companies", label: "Companies", icon: Building2 },
   { id: "talent", href: "/candidates", label: "Talent", icon: UserRound },
   { id: "following", href: "/following", label: "Following", icon: Users },
