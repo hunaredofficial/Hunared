@@ -256,9 +256,6 @@ export function CreatePostBar() {
 
           {mode === "photo" ? (
             <>
-              <p className="text-xs text-muted-foreground">
-                Photo posts need an image. Caption is optional.
-              </p>
               {photoUrl ? (
                 <div className="relative inline-block max-w-full">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -296,9 +293,6 @@ export function CreatePostBar() {
             </>
           ) : (
             <>
-              <p className="text-xs text-muted-foreground">
-                Text-only update for the community. No photo required.
-              </p>
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}

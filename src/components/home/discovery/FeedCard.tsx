@@ -188,9 +188,27 @@ export function FeedCard({ item }: { item: FeedItem }) {
 
         <div>
           {item.type === "post" ? (
-            <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
-              {item.description}
-            </p>
+            <div className="space-y-1.5">
+              {item.title &&
+              item.title !== item.description &&
+              !item.image &&
+              item.title.trim() ? (
+                <p className="text-[15px] sm:text-base font-bold text-foreground leading-snug">
+                  {item.title}
+                </p>
+              ) : item.title &&
+                item.title.trim() &&
+                item.title !== (item.description || "").slice(0, 80) ? (
+                <p className="text-[15px] sm:text-base font-bold text-foreground leading-snug">
+                  {item.title}
+                </p>
+              ) : null}
+              {item.description ? (
+                <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+                  {item.description}
+                </p>
+              ) : null}
+            </div>
           ) : (
             <>
               <Link href={item.href} className="group">
