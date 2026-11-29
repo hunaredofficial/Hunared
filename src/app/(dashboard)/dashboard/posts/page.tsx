@@ -146,7 +146,7 @@ export default async function MyPostsPage() {
         status: (p.status as string) || null,
         subtitle: (p.post_type as string) || null,
         href: `/#post-${p.id}`,
-        editHref: null,
+        editHref: `/dashboard/posts/${p.id}/edit`,
         createdAt: p.created_at as string,
         imageUrl: img,
         deleteApi: `/api/community/posts/${p.id}`,
