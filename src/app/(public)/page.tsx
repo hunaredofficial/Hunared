@@ -102,8 +102,8 @@ export default async function HomePage() {
             />
           </main>
 
-          {/* Right — stops with gap under header */}
-          <aside className="hidden lg:block w-full max-w-[300px] h-fit sticky top-20 self-start z-[4]">
+          {/* Right — widgets scroll away; Hunared links stick below header with gap */}
+          <aside className="hidden lg:block w-full max-w-[300px] self-start">
             <RightSidebar data={sidebar} />
           </aside>
         </div>
