@@ -67,42 +67,43 @@ export function Header() {
   return (
     <header className="fixed z-50 inset-x-0 top-0 w-full border-b border-border/50 bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto w-full max-w-7xl px-3 sm:px-5 lg:px-6">
-        <div className="flex h-14 items-center justify-between gap-2 min-w-0">
-          <div className="shrink-0 min-w-0 flex items-center self-center gap-2 sm:gap-3">
+        <div className="flex h-14 items-center gap-2 lg:gap-3 min-w-0">
+          {/* Brand */}
+          <div className="shrink-0 flex items-center">
             <HunaredLogo size="md" />
-
-            {/* LinkedIn-style header search */}
-            <form
-              role="search"
-              className="flex items-center min-w-0"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const q = headerQuery.trim();
-                if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
-                else router.push("/search");
-              }}
-            >
-              <label className="relative flex items-center w-[8.5rem] xs:w-[10rem] sm:w-[12rem] md:w-[14rem] lg:w-[17rem] max-w-[40vw] sm:max-w-none">
-                <Search className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground" />
-                <input
-                  type="search"
-                  value={headerQuery}
-                  onChange={(e) => setHeaderQuery(e.target.value)}
-                  placeholder="Search"
-                  className={cn(
-                    "h-9 w-full rounded-full border border-border/60 bg-muted/50",
-                    "pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground",
-                    "outline-none focus:border-primary/50 focus:bg-muted/70 focus:ring-2 focus:ring-primary/20",
-                    "transition"
-                  )}
-                  aria-label="Search Hunared"
-                />
-              </label>
-            </form>
           </div>
 
+          {/* Search — fills leftover space so left does not look empty */}
+          <form
+            role="search"
+            className="flex items-center min-w-0 flex-1 max-w-[11rem] sm:max-w-[14rem] md:max-w-[18rem] lg:max-w-[22rem] xl:max-w-[26rem]"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const q = headerQuery.trim();
+              if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
+              else router.push("/search");
+            }}
+          >
+            <label className="relative flex items-center w-full">
+              <Search className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground" />
+              <input
+                type="search"
+                value={headerQuery}
+                onChange={(e) => setHeaderQuery(e.target.value)}
+                placeholder="Search"
+                className={cn(
+                  "h-9 w-full rounded-full border border-border/60 bg-muted/50",
+                  "pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground",
+                  "outline-none focus:border-primary/50 focus:bg-muted/70 focus:ring-2 focus:ring-primary/20",
+                  "transition"
+                )}
+                aria-label="Search Hunared"
+              />
+            </label>
+          </form>
+
           <nav
-            className="hidden lg:flex items-center gap-0.5 relative"
+            className="hidden lg:flex items-center gap-0 relative shrink-0"
             aria-label="Main navigation"
           >
             {NAV_ITEMS.map((item) => {
@@ -132,13 +133,13 @@ export function Header() {
             })}
 
             {/* Notifications / Messages — same icon+label style as nav pages */}
-            <div className="relative flex flex-col items-center justify-center gap-0.5 min-w-[3.75rem] px-1.5 py-1 text-muted-foreground hover:text-foreground">
+            <div className="relative flex flex-col items-center justify-center gap-0.5 min-w-[3.25rem] px-1 py-1 text-muted-foreground hover:text-foreground">
               <NotificationsHeaderIcon className="[&_button]:!h-6 [&_button]:!w-6" />
               <span className="text-[11px] font-medium leading-none tracking-tight pointer-events-none">
                 Notifications
               </span>
             </div>
-            <div className="relative flex flex-col items-center justify-center gap-0.5 min-w-[3.5rem] px-1.5 py-1 text-muted-foreground hover:text-foreground">
+            <div className="relative flex flex-col items-center justify-center gap-0.5 min-w-[3rem] px-1 py-1 text-muted-foreground hover:text-foreground">
               <MessagesHeaderIcon className="!h-6 !w-6" />
               <span className="text-[11px] font-medium leading-none tracking-tight pointer-events-none">
                 Messages
@@ -146,7 +147,7 @@ export function Header() {
             </div>
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 max-w-full">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 max-w-full ml-auto">
             <div className="hidden md:block max-w-[12rem]">
               <LocationPicker />
             </div>
