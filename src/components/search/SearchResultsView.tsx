@@ -193,7 +193,7 @@ export function SearchResultsView({ query, country, city, results }: Props) {
   ];
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="space-y-4 sm:space-y-5">
       <div className="rounded-xl sm:rounded-2xl border border-border bg-card p-3 sm:p-4 shadow-sm">
         <form
           onSubmit={(e) => {

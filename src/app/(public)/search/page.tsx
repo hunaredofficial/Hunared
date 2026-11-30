@@ -304,7 +304,7 @@ export default async function SearchPage({
   const results = await searchAll(query, country, city);
 
   return (
-    <main className="min-h-screen bg-background px-4 sm:px-6 py-24 mt-6">
+    <main className="min-h-screen bg-background px-4 sm:px-6 pt-3 sm:pt-4 pb-12">
       <div className="max-w-6xl mx-auto">
         <SearchResultsView
           query={query}
