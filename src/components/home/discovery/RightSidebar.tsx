@@ -163,8 +163,8 @@ export function RightSidebar({ data }: { data: FeedSidebarData }) {
         />
       )}
 
-      {/* Hunared pages — sticky under header after user scrolls past widgets (LinkedIn-style) */}
-      <div className="sticky top-16 z-[1] px-1 pt-3 pb-8 bg-muted/30">
+      {/* Hunared related pages — sits at end of rail; whole rail stops below header */}
+      <div className="px-1 pt-4 pb-2">
         <nav
           aria-label="Site"
           className="flex flex-wrap gap-x-2.5 gap-y-1.5 text-[11px] text-muted-foreground justify-center text-center leading-relaxed"

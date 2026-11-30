@@ -100,8 +100,8 @@ export default async function HomePage() {
             />
           </main>
 
-          {/* Right — content scrolls; Hunared info links stick near header (LinkedIn-style) */}
-          <aside className="hidden lg:block self-start">
+          {/* Right — scrolls up until ~80px under header, then stops */}
+          <aside className="hidden lg:block sticky top-20 self-start z-[1]">
             <RightSidebar data={sidebar} />
           </aside>
         </div>
