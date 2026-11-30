@@ -6,7 +6,6 @@ import { LeftSidebar } from "@/components/home/discovery/LeftSidebar";
 import { RightSidebar } from "@/components/home/discovery/RightSidebar";
 import { RecommendedBlock } from "@/components/home/discovery/RecommendedBlock";
 import { DiscoverySearchBar } from "@/components/home/discovery/DiscoverySearchBar";
-import { StickyRail } from "@/components/home/discovery/StickyRail";
 import {
   getDiscoveryFeedPage,
   getFeedSidebarData,
@@ -81,7 +80,7 @@ export default async function HomePage() {
 
       <div className="mx-auto max-w-6xl px-3 sm:px-4 lg:px-5 py-4 lg:py-5">
         <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_300px] gap-3 lg:gap-4 items-start">
-          {/* Left — locked under header; does not scroll away */}
+          {/* Left rail — locked / sticky while feed scrolls */}
           <aside className="hidden lg:block sticky top-16 self-start z-[1]">
             <LeftSidebar />
           </aside>
@@ -101,11 +100,9 @@ export default async function HomePage() {
             />
           </main>
 
-          {/* Right — scrolls with center until info links reach header, then stops */}
-          <aside className="hidden lg:block">
-            <StickyRail>
-              <RightSidebar data={sidebar} />
-            </StickyRail>
+          {/* Right — content scrolls; Hunared info links stick near header (LinkedIn-style) */}
+          <aside className="hidden lg:block self-start">
+            <RightSidebar data={sidebar} />
           </aside>
         </div>
 

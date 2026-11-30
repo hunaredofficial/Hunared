@@ -163,26 +163,20 @@ export function RightSidebar({ data }: { data: FeedSidebarData }) {
         />
       )}
 
-      {/* Site info links — end of right rail (LinkedIn-style) */}
-      <div className="px-1 pt-1 pb-6">
+      {/* Hunared pages — sticky under header after user scrolls past widgets (LinkedIn-style) */}
+      <div className="sticky top-16 z-[1] px-1 pt-3 pb-8 bg-muted/30">
         <nav
           aria-label="Site"
-          className="flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-muted-foreground justify-center text-center leading-relaxed"
+          className="flex flex-wrap gap-x-2.5 gap-y-1.5 text-[11px] text-muted-foreground justify-center text-center leading-relaxed"
         >
-          {RAIL_LINKS.map((l, i) => (
-            <span key={l.href} className="inline-flex items-center gap-2">
-              <Link
-                href={l.href}
-                className="hover:text-primary hover:underline underline-offset-2"
-              >
-                {l.label}
-              </Link>
-              {i < RAIL_LINKS.length - 1 ? (
-                <span className="text-border/80" aria-hidden>
-                  ·
-                </span>
-              ) : null}
-            </span>
+          {RAIL_LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="hover:text-primary hover:underline underline-offset-2"
+            >
+              {l.label}
+            </Link>
           ))}
         </nav>
         <p className="mt-2 text-center text-[11px] text-muted-foreground/80">
