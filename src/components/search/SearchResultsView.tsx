@@ -194,14 +194,7 @@ export function SearchResultsView({ query, country, city, results }: Props) {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <div className="rounded-xl sm:rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-sm">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-1 sm:mb-2">
-          Universal Search
-        </h1>
-        <p className="text-sm sm:text-base text-muted-foreground mb-4 sm:mb-6">
-          Search across Jobs, Candidates, Companies, Business, Learning and Resources.
-        </p>
-
+      <div className="rounded-xl sm:rounded-2xl border border-border bg-card p-3 sm:p-4 shadow-sm">
         <form
           onSubmit={(e) => {
             e.preventDefault();
