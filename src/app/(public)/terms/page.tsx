@@ -117,7 +117,7 @@ export default function TermsOfServicePage() {
                 and applications; talent profiles; company directories;
                 marketplace listings (sale, rent, services, property, and more);
                 learning articles and resources; CV Builder; messaging; Finder
-                Center (lost &amp; found); optional Hunared AI assistant; and
+                Center (lost &amp; found); optional Huno assistant; and
                 links to programs on hunared.org. Features may change as we
                 improve the product.
               </p>

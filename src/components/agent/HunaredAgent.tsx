@@ -53,7 +53,7 @@ type Msg = {
 const QUICK_START = [
   { icon: Briefcase, label: "Find jobs", text: "Browse all jobs" },
   { icon: FileText, label: "CV Builder", text: "Open CV Builder" },
-  { icon: ShoppingBag, label: "Business", text: "Browse marketplace" },
+  { icon: ShoppingBag, label: "Marketplace", text: "Browse marketplace" },
   { icon: Users, label: "Talent", text: "Browse talent and candidates" },
   { icon: Building2, label: "Companies", text: "Browse companies" },
   { icon: MessageSquare, label: "Messages", text: "Open my messages" },
@@ -73,7 +73,7 @@ function contextualSuggestions(path: string): string[] {
   }
   if (path.startsWith("/market")) {
     return [
-      "How does Business work?",
+      "How does the marketplace work?",
       "Browse services",
       "How do I post a listing?",
       "Open Finder Center",
@@ -116,7 +116,7 @@ function contextualSuggestions(path: string): string[] {
   }
   if (path.startsWith("/dashboard/settings") || path.startsWith("/ai-settings")) {
     return [
-      "How do I hide the AI agent?",
+      "How do I hide Huno?",
       "Open account settings",
       "What can you do?",
     ];
@@ -312,7 +312,7 @@ export function HunaredAgent({ variant = "float", className }: Props) {
     {
       id: "welcome",
       role: "assistant",
-      text: "I'm **Hunared AI** — your signed-in guide to the whole platform.\n\nAsk about **jobs**, **marketplace**, **CV**, **companies**, **learning**, or **how to use Hunared**.\n\nWith **Agent actions** ON I can also open create/post forms pre-filled from your words.\n\nPick a shortcut or type anything.",
+      text: "I'm **Huno** — your signed-in guide to the whole platform.\n\nAsk about **jobs**, **marketplace**, **CV**, **companies**, **learning**, or **how to use Hunared**.\n\nWith **Huno actions** ON I can also open create/post forms pre-filled from your words.\n\nPick a shortcut or type anything.",
     },
   ]);
   const [loading, setLoading] = useState(false);
@@ -409,7 +409,7 @@ export function HunaredAgent({ variant = "float", className }: Props) {
           {
             id: `a-${Date.now()}`,
             role: "assistant",
-            text: "**Sign in required** to use Hunared AI.\n\nCreate a free account or sign in to search, get guidance, and run agent actions.",
+            text: "**Sign in required** to use Huno.\n\nCreate a free account or sign in to search, get guidance, and run agent actions.",
             action: {
               intent: "sign_in",
               href: `/sign-in?redirect_url=${encodeURIComponent(pathname || "/")}`,
@@ -429,7 +429,7 @@ export function HunaredAgent({ variant = "float", className }: Props) {
           {
             id: `a-${Date.now()}`,
             role: "assistant",
-            text: "Hunared AI is **OFF** for your account.\n\nJobs, Business, and other features still work. Turn AI on anytime in Privacy & AI settings.",
+            text: "Huno is **OFF** for your account.\n\nJobs, Marketplace, and other features still work. Turn AI on anytime in Privacy & AI settings.",
             action: {
               intent: "ai_settings",
               href: "/ai-settings",
@@ -461,7 +461,7 @@ export function HunaredAgent({ variant = "float", className }: Props) {
             {
               id: `a-${Date.now()}`,
               role: "assistant",
-              text: j.action?.message || "Hunared AI is OFF.",
+              text: j.action?.message || "Huno is OFF.",
               action: j.action,
             },
           ]);
@@ -710,7 +710,7 @@ export function HunaredAgent({ variant = "float", className }: Props) {
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold tracking-tight whitespace-nowrap flex items-center gap-1.5">
-              <span>Hunared AI</span>
+              <span>Huno</span>
               <span
                 className={cn(
                   "text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0",
@@ -734,7 +734,7 @@ export function HunaredAgent({ variant = "float", className }: Props) {
               if (
                 typeof window !== "undefined" &&
                 window.confirm(
-                  "Turn OFF Hunared AI permanently? The Agent will be hidden from the header until you enable it again in Privacy & AI settings."
+                  "Turn OFF Huno permanently? Huno will be hidden from the header until you enable it again in Privacy & AI settings."
                 )
               ) {
                 setAiEnabled(false);
@@ -749,7 +749,7 @@ export function HunaredAgent({ variant = "float", className }: Props) {
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ ai_enabled: false }),
                 }).catch(() => {});
-                toast.success("Hunared AI is OFF — agent hidden");
+                toast.success("Huno is OFF — hidden from header");
                 setOpen(false);
               } else {
                 router.push("/ai-settings");
@@ -757,7 +757,7 @@ export function HunaredAgent({ variant = "float", className }: Props) {
             }}
             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors"
             title="Power off / Privacy & AI"
-            aria-label="Power off Hunared AI"
+            aria-label="Power off Huno"
           >
             <Power className="h-4 w-4" />
           </button>
@@ -797,7 +797,7 @@ export function HunaredAgent({ variant = "float", className }: Props) {
           <div className="h-12 w-12 rounded-2xl bg-muted flex items-center justify-center">
             <Power className="h-5 w-5 text-muted-foreground" />
           </div>
-          <p className="text-sm font-semibold">Hunared AI is off</p>
+          <p className="text-sm font-semibold">Huno is off</p>
           <p className="text-xs text-muted-foreground max-w-[16rem] leading-relaxed">
             AI assistance is disabled for your account. Everything else on Hunared still works.
           </p>
@@ -987,10 +987,10 @@ export function HunaredAgent({ variant = "float", className }: Props) {
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask Hunared AI anything…"
+              placeholder="Ask Huno anything…"
               className="flex-1 rounded-xl border border-border/70 bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground/70"
               disabled={loading}
-              aria-label="Message Hunared AI"
+              aria-label="Message Huno"
             />
             <Button
               type="submit"
@@ -1061,7 +1061,7 @@ export function HunaredAgent({ variant = "float", className }: Props) {
         onClick={() => setOpen(false)}
         aria-hidden
       />
-      <div role="dialog" aria-label="Hunared Agent" className="contents">
+      <div role="dialog" aria-label="Huno" className="contents">
         {panel}
       </div>
     </>

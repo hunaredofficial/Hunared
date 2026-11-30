@@ -16,14 +16,14 @@ export const HELP_ARTICLES: HelpArticle[] = [
 ## What you can do
 - Search and filter **jobs** (permanent and temporary)
 - Browse **candidates / talent** and **company** directories
-- Use the **Business** for products, services, property, vehicles, and more
+- Use the **Marketplace** for products, services, property, vehicles, and more
 - Build a professional **CV** with templates and AI assist
 - Message other users about jobs or listings
-- Use **Hunared Agent** for guided help across the site
+- Use **Huno** for guided help across the site
 - Manage everything from your **Dashboard**
 
 ## Main navigation
-Use the top header: Jobs, Talent, Companies, Business, Learning, Programs (opens hunared.org), plus Finder Center, CV Builder, and Hunared Agent in the header.
+Use the top header: Jobs, Talent, Companies, Marketplace, Learning, Programs (opens hunared.org), plus Finder Center, CV Builder, and Huno in the header.
 
 ## Account types
 Hunared supports different roles (Personal, Talent, Company, Team, Admin). Features available to you depend on your role — see the Account types guide.`,
@@ -139,7 +139,7 @@ Use Quick Actions on Overview for common tasks. On mobile, open the sidebar menu
     slug: "settings",
     category: "accounts",
     title: "Account settings and preferences",
-    summary: "Theme, country, timezone, history, and Hunared Agent visibility.",
+    summary: "Theme, country, timezone, history, and Huno visibility.",
     keywords: ["settings", "theme", "timezone", "country", "agent off", "history", "preferences"],
     roles: ["all"],
     action: { href: "/dashboard/settings", label: "Open settings", requiresAuth: true },
@@ -148,7 +148,7 @@ Use Quick Actions on Overview for common tasks. On mobile, open the sidebar menu
     steps: [
       { title: "Open Settings", body: "Dashboard → Settings (usually near the bottom of the sidebar)." },
       { title: "Adjust preferences", body: "Set theme, country, timezone, and other options shown for your account." },
-      { title: "Agent visibility", body: "Manage Agent visibility and actions under Privacy & AI settings. Footer **Hunared AI** opens the same Agent as the header button." },
+      { title: "Huno visibility", body: "Manage Huno visibility and actions under Privacy & AI settings. Footer **Huno** opens the same Huno as the header button." },
       { title: "Activity history", body: "Enable or disable saving your browsing activity if the option is present." },
       { title: "Save", body: "Save each section when the UI requires an explicit save." },
     ],
@@ -338,21 +338,21 @@ A strong company profile improves trust on job posts linked to your company.`,
   {
     slug: "browse-and-post",
     category: "marketplace",
-    title: "Business: browse and post listings",
+    title: "Marketplace: browse and post listings",
     summary: "Find items and services or create your own listing.",
     keywords: ["marketplace", "listing", "for sale", "rent", "services", "property"],
     roles: ["all"],
-    action: { href: "/market", label: "Open Business" },
+    action: { href: "/market", label: "Open Marketplace" },
     related: ["messaging/how-messaging-works", "premium/premium-ads"],
     updated: "2026-10-21",
     steps: [
-      { title: "Browse", body: "Header → Business. Use category filters and search." },
+      { title: "Browse", body: "Header → Marketplace. Use category filters and search." },
       { title: "Open a listing", body: "View details and contact the advertiser via Message when available." },
       { title: "Post", body: "Use Post an Ad / create listing flow. Choose category then fill fields." },
       { title: "Manage", body: "Dashboard → My Listings to edit or close listings." },
     ],
     body: `## Categories
-Business covers multiple verticals (for sale, rent, services, property, vehicles, electronics, lost & found, offers, etc.) as configured on the site.
+Marketplace covers multiple verticals (for sale, rent, services, property, vehicles, electronics, lost & found, offers, etc.) as configured on the site.
 
 ## Tips
 Clear photos, honest condition, and complete location help buyers respond faster.`,
@@ -430,7 +430,7 @@ Use Report with a clear reason. This flags the issue for review — it is not an
   {
     slug: "using-agent",
     category: "agent",
-    title: "Using Hunared Agent",
+    title: "Using Huno",
     summary: "AI assistant that helps you navigate jobs, market, and account tasks.",
     keywords: ["agent", "ai", "assistant", "chatbot", "help agent"],
     roles: ["all", "guest"],
@@ -438,10 +438,10 @@ Use Report with a clear reason. This flags the issue for review — it is not an
     related: ["agent/hide-agent", "getting-started/what-is-hunared"],
     updated: "2026-10-21",
     body: `## Overview
-Hunared Agent answers questions about using the platform and can guide you to features (jobs, marketplace, CV, account).
+Huno answers questions about using the platform and can guide you to features (jobs, marketplace, CV, account).
 
 ## Guest vs signed-in
-- Guests can use the agent for general platform guidance where enabled.
+- Guests can use Huno for general platform guidance where enabled.
 - Signed-in users get more account-aware help.
 
 ## Tips
@@ -450,8 +450,8 @@ Ask clear questions: “How do I post a job?” or “Where is CV Builder?”`,
   {
     slug: "hide-agent",
     category: "agent",
-    title: "Show or hide Hunared Agent on the homepage",
-    summary: "Control Agent visibility from profile settings.",
+    title: "Show or hide Huno on the homepage",
+    summary: "Control Huno visibility from profile settings.",
     keywords: ["hide agent", "turn off agent", "agent off", "settings"],
     roles: ["all"],
     action: { href: "/dashboard/settings", label: "Settings", requiresAuth: true },
@@ -460,8 +460,8 @@ Ask clear questions: “How do I post a job?” or “Where is CV Builder?”`,
     body: `## Steps
 1. Sign in.
 2. Dashboard → **Settings**.
-3. Find the Hunared Agent visibility / AI option.
-4. Turn **Off** to hide the agent from the homepage experience.
+3. Find the Huno visibility / AI option.
+4. Turn **Off** to hide Huno from the homepage experience.
 5. Save if required.
 
 You can turn it back on anytime from the same settings page or public AI settings page when available.`,
@@ -738,33 +738,33 @@ Open **+ Post** in the header or **/post**.
 
 ## Step 1 — Choose category
 - **Job** — hire talent
-- **Business** — For Sale, For Rent, Service, Property, Accommodation, Vehicle, Electronics
+- **Marketplace** — For Sale, For Rent, Service, Property, Accommodation, Vehicle, Electronics
 - **Learning / Article** — learning or news-style posts
 - **Community** — Wanted, Free Items, Community, Lost & Found, Events
 
 ## Step 2 — Fill the form
 Complete required fields on the matching form and publish. Sign-in is required to publish.
 
-## Hunared Agent
-If Agent actions are enabled, ask the Agent to pre-fill a job or listing, then review before publish.`,
+## Huno
+If Huno actions are enabled, ask Huno to pre-fill a job or listing, then review before publish.`,
   },
   {
     slug: "agent-in-header",
     category: "agent",
-    title: "Open Hunared Agent from the header",
+    title: "Open Huno from the header",
     summary: "The Agent lives in the site header and can help you search or create posts.",
     keywords: ["agent", "header", "AI", "assistant", "open agent"],
     roles: ["all"],
     action: { href: "/", label: "Go to homepage" },
     related: ["agent/what-is-agent"],
     updated: "2026-11-14",
-    body: `## Where is the Agent?
+    body: `## Where is Huno?
 Look in the **header** (near theme, messages, dashboard). Click **Agent** to open the panel.
 
-Footer **Hunared AI** opens the same Agent.
+Footer **Huno** opens the same Agent.
 
 ## Login
-Using the Agent requires sign-in.
+Using Huno requires sign-in.
 
 ## What it can do
 - Answer how Hunared works
@@ -772,7 +772,7 @@ Using the Agent requires sign-in.
 - Pre-fill create-job / create-listing forms when actions are allowed
 
 ## Turn off
-Use **Privacy & AI** / Agent settings to disable actions or hide the Agent when that option is available.`,
+Use **Privacy & AI** / Agent settings to disable actions or hide Huno when that option is available.`,
   },
 ];
 

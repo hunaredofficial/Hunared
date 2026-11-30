@@ -3,7 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { createAdminClient } from "@/lib/supabase";
 
 /**
- * Real platform search for Hunared Agent — no invented results.
+ * Real platform search for Huno — no invented results.
  * Queries existing jobs / market_listings / companies / profiles (public talent).
  */
 export async function GET(req: NextRequest) {

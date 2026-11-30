@@ -9,7 +9,7 @@ import {
 } from "@/lib/agent/engine";
 
 /**
- * Hunared AI Agent API
+ * Huno API
  * Login required. Rule-based intent + optional OpenAI polish.
  * Respects profiles.ai_enabled and ai_agent_actions.
  * Never publishes without the user reviewing the form.
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
             href: "/sign-in",
             label: "Sign in",
             message:
-              "**Sign in required** to use Hunared AI. Register free or sign in, then ask again.",
+              "**Sign in required** to use Huno. Register free or sign in, then ask again.",
             secondary: [{ label: "Register", href: "/register" }],
           } satisfies AgentAction,
         },
@@ -76,9 +76,9 @@ export async function POST(req: NextRequest) {
         action: {
           intent: "ai_settings",
           href: "/ai-settings",
-          label: "Turn on Hunared AI",
+          label: "Turn on Huno",
           message:
-            "Hunared AI is OFF for your account. Normal site features still work. Turn AI ON in Privacy & AI when you want assistance again.",
+            "Huno is OFF for your account. Normal site features still work. Turn AI ON in Privacy & AI when you want assistance again.",
           secondary: [{ label: "Dashboard", href: "/dashboard" }],
         } satisfies AgentAction,
       });
@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
         ...action,
         autoNavigate: false,
         message:
-          `${action.message}\n\n**Agent actions is OFF.** I can still guide you — open Privacy & AI and enable **Agent actions** so I pre-fill create/post forms from your words. You always review before publishing.`,
+          `${action.message}\n\n**Huno actions is OFF.** I can still guide you — open Privacy & AI and enable **Huno actions** so I pre-fill create/post forms from your words. You always review before publishing.`,
         secondary: [
           ...(action.secondary || []),
           { label: "Privacy & AI", href: "/ai-settings" },
@@ -134,7 +134,7 @@ export async function POST(req: NextRequest) {
               {
                 role: "system",
                 content:
-                  "You refine Hunared AI replies for a professional global jobs and marketplace platform. Keep all facts and links intent unchanged. Do not invent jobs, salaries, companies, or qualifications. Use a confident, clear, helpful tone. Short paragraphs. No fluff. No 'As an AI'.",
+                  "You refine Huno replies for a professional global jobs and marketplace platform. Keep all facts and links intent unchanged. Do not invent jobs, salaries, companies, or qualifications. Use a confident, clear, helpful tone. Short paragraphs. No fluff. No 'As an AI'.",
               },
               {
                 role: "user",

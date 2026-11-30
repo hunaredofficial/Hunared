@@ -156,10 +156,10 @@ export default function DashboardAiSettingsPage() {
       <div>
         <h1 className="text-xl font-bold flex items-center gap-2">
           <Sparkles className="h-5 w-5 text-primary" />
-          AI & agent
+          Huno
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Control Hunared AI on your account. You can also manage this under Dashboard → Settings.
+          Control Huno on your account. You can also manage this under Dashboard → Settings.
         </p>
       </div>
 
@@ -168,7 +168,7 @@ export default function DashboardAiSettingsPage() {
       ) : (
         <div className="space-y-2">
           <Toggle
-            label="Hunared AI agent"
+            label="Huno"
             desc="Show the floating assistant. OFF hides it completely until you turn it on again."
             checked={s.ai_enabled}
             onChange={(v) => void save({ ai_enabled: v })}
@@ -193,8 +193,8 @@ export default function DashboardAiSettingsPage() {
           />
 
           <Toggle
-            label="Agent actions"
-            desc="When ON, Hunared AI can open create/post forms pre-filled from your commands (e.g. room for rent in Dammam). You always review before publishing."
+            label="Huno actions"
+            desc="When ON, Huno can open create/post forms pre-filled from your commands (e.g. room for rent in Dammam). You always review before publishing."
             checked={s.ai_agent_actions}
             onChange={(v) => void save({ ai_agent_actions: v })}
           />

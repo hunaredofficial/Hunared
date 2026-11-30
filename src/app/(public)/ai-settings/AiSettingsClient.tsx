@@ -81,7 +81,7 @@ export default function AiSettingsClient() {
       /* ignore */
     }
     if (!signedIn) {
-      toast.success(next.ai_enabled ? "Hunared AI is ON (this device)" : "Hunared AI is OFF (this device)");
+      toast.success(next.ai_enabled ? "Huno is ON (this device)" : "Huno is OFF (this device)");
       return;
     }
     try {
@@ -156,7 +156,7 @@ export default function AiSettingsClient() {
         </h1>
         <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1">
           <Shield className="h-3.5 w-3.5" />
-          Control Hunared AI on this device{signedIn ? " and your account" : ""}.
+          Control Huno on this device{signedIn ? " and your account" : ""}.
         </p>
       </div>
       {loading ? (
@@ -164,7 +164,7 @@ export default function AiSettingsClient() {
       ) : (
         <div className="space-y-2">
           <Toggle
-            label="Hunared AI agent"
+            label="Huno"
             desc="Show the floating assistant. OFF hides it completely until you turn it on again."
             checked={s.ai_enabled}
             onChange={(v) => void save({ ...s, ai_enabled: v })}
@@ -189,8 +189,8 @@ export default function AiSettingsClient() {
           />
 
           <Toggle
-            label="Agent actions"
-            desc="When ON, Hunared AI can open create/post forms pre-filled from your commands (e.g. room for rent in Dammam). You always review before publishing."
+            label="Huno actions"
+            desc="When ON, Huno can open create/post forms pre-filled from your commands (e.g. room for rent in Dammam). You always review before publishing."
             checked={s.ai_agent_actions}
             onChange={(v) => void save({ ...s, ai_agent_actions: v })}
           />
@@ -222,7 +222,7 @@ export default function AiSettingsClient() {
             <div className="rounded-xl border border-border bg-card/40 px-4 py-3 space-y-2">
               <p className="text-sm font-medium">Execution preference</p>
               <p className="text-xs text-muted-foreground">
-                How independent the Agent may be for low-risk actions (search, drafts).
+                How independent Huno may be for low-risk actions (search, drafts).
               </p>
               {(
                 [

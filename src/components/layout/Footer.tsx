@@ -8,7 +8,7 @@ type FooterLink = {
   href: string;
   label: string;
   external?: boolean;
-  /** Open Hunared Agent drawer instead of navigating */
+  /** Open Huno drawer instead of navigating */
   openAgent?: boolean;
 };
 
@@ -17,7 +17,7 @@ const FOOTER_LINKS: Record<string, FooterLink[]> = {
     { href: "/jobs", label: "Browse Jobs" },
     { href: "/candidates", label: "Find Talent" },
     { href: "/companies", label: "Companies" },
-    { href: "/market", label: "Business" },
+    { href: "/market", label: "Marketplace" },
     { href: "/education", label: "Education Hub" },
   ],
   Tools: [
@@ -25,7 +25,7 @@ const FOOTER_LINKS: Record<string, FooterLink[]> = {
     { href: "/dashboard/cv", label: "CV Builder" },
     { href: "/finder", label: "Finder Center" },
     { href: "/education/resources", label: "Resources" },
-    { href: "#", label: "Hunared AI", openAgent: true },
+    { href: "#", label: "Huno", openAgent: true },
   ],
   Account: [
     { href: "/dashboard/settings", label: "Settings" },
@@ -66,7 +66,7 @@ function openHunaredAgent() {
   // Safety net: if drawer did not appear (AI permanently off), open full page
   window.setTimeout(() => {
     const dialog = document.querySelector(
-      '[role="dialog"][aria-label="Hunared Agent"]'
+      '[role="dialog"][aria-label="Huno"]'
     );
     if (!dialog) {
       window.location.href = "/agent";

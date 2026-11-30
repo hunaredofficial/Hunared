@@ -162,7 +162,7 @@ function NewListingForm() {
   // Price is optional for all marketplace categories
   const isPriceOptional = true;
 
-  // Hunared AI Agent prefill — URL / cookie / storage (PC + mobile)
+  // Huno prefill — URL / cookie / storage (PC + mobile)
   const agentPrefillApplied = useRef(false);
 
   function applyAgentPrefill(p: {
@@ -594,7 +594,7 @@ function NewListingForm() {
       <div className="mb-6">
         <h1 className="text-2xl font-bold">Post a Listing</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Listings are reviewed before appearing on the Business.
+          Listings are reviewed before appearing on the Marketplace.
         </p>
       </div>
 

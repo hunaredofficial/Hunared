@@ -6,7 +6,7 @@ import { useAuth } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 
 /**
- * Header control for Hunared Agent — matches Messages / theme icon sizing (h-8 w-8).
+ * Header control for Huno — matches Messages / theme icon sizing (h-8 w-8).
  * Dispatches `hunared-agent-toggle` so a single mounted HunaredAgent opens the drawer.
  * Hidden when AI is OFF (local + account preference).
  */
@@ -80,8 +80,8 @@ export function AgentHeaderButton({ className }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      title={open ? "Close Hunared Agent" : "Open Hunared Agent"}
-      aria-label={open ? "Close Hunared Agent" : "Open Hunared Agent"}
+      title={open ? "Close Huno" : "Open Huno"}
+      aria-label={open ? "Close Huno" : "Open Huno"}
       aria-pressed={open}
       className={cn(
         "relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",

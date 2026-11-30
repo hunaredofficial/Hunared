@@ -7,7 +7,7 @@ export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Privacy & AI settings",
-  description: "Control Hunared AI agent and privacy preferences.",
+  description: "Control Huno and privacy preferences.",
 };
 
 export default function AiSettingsPage() {

@@ -59,7 +59,7 @@ const features = [
   },
   {
     icon: ShoppingBag,
-    title: "Business",
+    title: "Marketplace",
     description:
       "Sell, rent, offer services, list property, accommodation, vehicles, and more — with contact-ready, moderated posts.",
     href: "/market",
@@ -80,9 +80,9 @@ const features = [
   },
   {
     icon: Sparkles,
-    title: "CV Builder & Hunared AI",
+    title: "CV Builder & Huno",
     description:
-      "Build and improve professional CVs, and use the optional Hunared AI assistant to navigate and create posts faster.",
+      "Build and improve professional CVs, and use the optional Huno assistant to navigate and create posts faster.",
     href: "/dashboard/cv",
   },
   {

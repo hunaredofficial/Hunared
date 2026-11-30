@@ -284,7 +284,7 @@ export default function PrivacyPolicyPage() {
               <h2 className="text-xl font-semibold text-foreground">9. Your rights &amp; choices</h2>
               <ul className="list-disc pl-5 space-y-2">
                 <li>Update or delete much of your profile data in Account / Profile settings.</li>
-                <li>Control public listing visibility and AI Agent settings where provided.</li>
+                <li>Control public listing visibility and Huno settings where provided.</li>
                 <li>Request access, correction, or deletion of personal data where applicable law allows.</li>
                 <li>Opt out of personalized ads via Google Ads Settings (link above).</li>
               </ul>

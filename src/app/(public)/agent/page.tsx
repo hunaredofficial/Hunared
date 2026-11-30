@@ -19,15 +19,15 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: "Hunared AI",
+  title: "Huno",
   description:
-    "Hunared AI — platform guide for jobs, CV, marketplace, learning, and how to use Hunared. Login required.",
+    "Huno — platform guide for jobs, CV, marketplace, learning, and how to use Hunared. Login required.",
 };
 
 const CAPS = [
   { icon: Briefcase, title: "Jobs", desc: "Search roles by city, country, employment type" },
   { icon: FileText, title: "CV & career", desc: "CV Builder, cover letters, career tips" },
-  { icon: ShoppingBag, title: "Business", desc: "Sale, rent, services, vehicles, property" },
+  { icon: ShoppingBag, title: "Marketplace", desc: "Sale, rent, services, vehicles, property" },
   { icon: Building2, title: "Companies", desc: "Employer directory and company pages" },
   { icon: Users, title: "Talent", desc: "Professionals available for hire" },
   { icon: GraduationCap, title: "Learning", desc: "Articles, programs, skill growth" },
@@ -39,7 +39,7 @@ function AgentFallback() {
   return (
     <div className="flex items-center justify-center min-h-[280px] text-muted-foreground gap-2 rounded-xl border border-border/60 bg-card/40">
       <Loader2 className="h-5 w-5 animate-spin" />
-      <span className="text-sm">Loading Hunared AI…</span>
+      <span className="text-sm">Loading Huno…</span>
     </div>
   );
 }
@@ -49,7 +49,7 @@ export default function AgentPage() {
     <div className="container max-w-4xl mx-auto px-4 py-8 space-y-8">
       <div className="space-y-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-semibold text-primary">
-          Hunared AI · Login required
+          Huno · Login required
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
           What can I help you accomplish?

@@ -10,7 +10,7 @@ const RAIL_LINKS = [
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/dashboard/premium-ads", label: "Advertisement" },
   { href: "/terms", label: "Terms of Services" },
-  { href: "/agent", label: "Agent" },
+  { href: "/agent", label: "Huno" },
   { href: "/help", label: "Help Center" },
   { href: "/contact", label: "Contact" },
 ];

@@ -54,7 +54,7 @@ const SECTIONS = [
   { id: "account", label: "Account", icon: User },
   { id: "appearance", label: "Appearance", icon: Palette },
   { id: "region", label: "Region & time", icon: Globe2 },
-  { id: "ai", label: "AI & agent", icon: Sparkles },
+  { id: "ai", label: "Huno", icon: Sparkles },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "privacy", label: "Privacy", icon: Shield },
 ] as const;
@@ -375,12 +375,12 @@ export function SettingsClient() {
           {/* AI */}
           <Section
             id="ai"
-            title="AI & Hunared Agent"
+            title="AI & Huno"
             desc="Control the assistant on the site"
           >
             <div className="space-y-1">
               <Toggle
-                label="Show Hunared Agent"
+                label="Show Huno"
                 desc="Floating AI assistant on public pages (homepage, jobs, market…)"
                 checked={s.ai_enabled}
                 disabled={saving}
@@ -409,7 +409,7 @@ export function SettingsClient() {
               />
             </div>
             <p className="text-[11px] text-muted-foreground mt-3">
-              Turning off the agent hides the chat button site-wide for this
+              Turning off Huno hides the chat button site-wide for this
               account. Guests can still use public AI settings if enabled.
             </p>
           </Section>
@@ -461,8 +461,8 @@ export function SettingsClient() {
                 }}
               />
               <Toggle
-                label="Business"
-                desc="Business listing matches and alerts"
+                label="Market"
+                desc="Marketplace listing matches and alerts"
                 checked={notifPrefs.categories.market}
                 disabled={saving || notifPrefs.silenceAll}
                 onChange={(v) => {

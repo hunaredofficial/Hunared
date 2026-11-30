@@ -115,7 +115,7 @@ export default function PostJobPage() {
     expiration: "never",
   });
 
-  // Hunared AI Agent → pre-fill (URL + cookie + storage)
+  // Huno → pre-fill (URL + cookie + storage)
   const agentJobApplied = useRef(false);
   useEffect(() => {
     if (agentJobApplied.current) return;

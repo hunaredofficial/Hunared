@@ -33,7 +33,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
   },
   {
     id: "marketplace",
-    title: "Business",
+    title: "Marketplace",
     description: "Listings for sale, rent, services, property, and more",
     icon: "Store",
   },
@@ -45,7 +45,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
   },
   {
     id: "agent",
-    title: "Hunared Agent",
+    title: "Huno",
     description: "Header AI assistant for search, create posts, and guidance",
     icon: "Bot",
   },

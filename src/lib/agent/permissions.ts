@@ -1,5 +1,5 @@
 /**
- * Granular Hunared Agent permissions + execution preference.
+ * Granular Huno permissions + execution preference.
  * Stored on profiles.ai_agent_permissions (jsonb) — see 016 migration.
  */
 
