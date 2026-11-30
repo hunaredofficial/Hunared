@@ -9,6 +9,7 @@ import {
   Building2,
   ShoppingBag,
   GraduationCap,
+  FolderOpen,
   Search as SearchIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -74,6 +75,14 @@ type Article = {
   subcategory?: string | null;
 };
 
+type Resource = {
+  id: string;
+  title: string;
+  description: string | null;
+  category: string | null;
+  file_name?: string | null;
+};
+
 interface Props {
   query: string;
   country: string;
@@ -84,6 +93,7 @@ interface Props {
     companies: Company[];
     listings: Listing[];
     articles: Article[];
+    resources: Resource[];
   };
 }
 
@@ -93,7 +103,8 @@ type TabKey =
   | "candidates"
   | "companies"
   | "listings"
-  | "articles";
+  | "articles"
+  | "resources";
 
 export function SearchResultsView({ query, country, city, results }: Props) {
   const router = useRouter();
@@ -114,7 +125,8 @@ export function SearchResultsView({ query, country, city, results }: Props) {
     results.candidates.length +
     (results.companies?.length ?? 0) +
     results.listings.length +
-    results.articles.length;
+    results.articles.length +
+    (results.resources?.length ?? 0);
 
   // Auto-prefill COUNTRY only when URL has none (city stays empty = All Cities)
   useEffect(() => {
@@ -168,9 +180,15 @@ export function SearchResultsView({ query, country, city, results }: Props) {
     },
     {
       key: "articles",
-      label: "Learning Hub",
+      label: "Learning",
       icon: GraduationCap,
       count: results.articles.length,
+    },
+    {
+      key: "resources",
+      label: "Resources",
+      icon: FolderOpen,
+      count: results.resources?.length ?? 0,
     },
   ];
 
@@ -181,7 +199,7 @@ export function SearchResultsView({ query, country, city, results }: Props) {
           Universal Search
         </h1>
         <p className="text-sm sm:text-base text-muted-foreground mb-4 sm:mb-6">
-          Search across Jobs, Candidates, Companies, Business and Learning Hub.
+          Search across Jobs, Candidates, Companies, Business, Learning and Resources.
         </p>
 
         <form
@@ -189,55 +207,53 @@ export function SearchResultsView({ query, country, city, results }: Props) {
             e.preventDefault();
             updateFilters(keyword, selectedCountry, cityInput);
           }}
-          className="flex flex-col gap-3"
+          className="flex flex-col sm:flex-row gap-2 sm:items-center"
         >
           <input
             type="text"
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="Search..."
-            className="w-full h-11 rounded-lg border border-input bg-background px-4 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary/40"
+            className="flex-1 min-w-0 h-11 rounded-lg border border-input bg-background px-4 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary/40"
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <select
-              data-color-scheme="dark"
-              value={selectedCountry}
-              onChange={(e) => {
-                const v = e.target.value;
-                setSelectedCountry(v);
-                setCityInput("");
-              }}
-              className="[color-scheme:dark] w-full h-11 rounded-lg border border-input bg-background text-foreground px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-            >
-              <option className="bg-background text-foreground" value="">
-                All Countries
+          <select
+            data-color-scheme="dark"
+            value={selectedCountry}
+            onChange={(e) => {
+              const v = e.target.value;
+              setSelectedCountry(v);
+              setCityInput("");
+            }}
+            className="[color-scheme:dark] h-11 w-full sm:w-[11rem] shrink-0 rounded-lg border border-input bg-background text-foreground px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+          >
+            <option className="bg-background text-foreground" value="">
+              All Countries
+            </option>
+            {COUNTRIES.map((c) => (
+              <option
+                className="bg-background text-foreground"
+                key={c.code}
+                value={c.code}
+              >
+                {c.name}
               </option>
-              {COUNTRIES.map((c) => (
-                <option
-                  className="bg-background text-foreground"
-                  key={c.code}
-                  value={c.code}
-                >
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            ))}
+          </select>
 
-            <CityCombobox
-              id="search-city"
-              country={selectedCountry}
-              value={cityInput}
-              onChange={setCityInput}
-              size="md"
-              className="w-full"
-              inputClassName="h-11 rounded-lg"
-            />
-          </div>
+          <CityCombobox
+            id="search-city"
+            country={selectedCountry}
+            value={cityInput}
+            onChange={setCityInput}
+            size="md"
+            className="w-full sm:w-[11rem] shrink-0"
+            inputClassName="h-11 rounded-lg"
+          />
 
           <button
             type="submit"
-            className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-medium hover:opacity-90"
+            className="h-11 px-5 shrink-0 rounded-lg bg-primary text-primary-foreground font-medium hover:opacity-90 w-full sm:w-auto"
           >
             Search
           </button>
@@ -369,7 +385,7 @@ export function SearchResultsView({ query, country, city, results }: Props) {
         )}
 
       {(tab === "all" || tab === "listings") && results.listings.length > 0 && (
-        <Section title="Business" icon={ShoppingBag}>
+        <Section title="Marketplace" icon={ShoppingBag}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             {results.listings.map((l) => (
               <Link
@@ -391,7 +407,7 @@ export function SearchResultsView({ query, country, city, results }: Props) {
       )}
 
       {(tab === "all" || tab === "articles") && results.articles.length > 0 && (
-        <Section title="Learning Hub" icon={GraduationCap}>
+        <Section title="Learning" icon={GraduationCap}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             {results.articles.map((a) => (
               <Link
@@ -408,6 +424,32 @@ export function SearchResultsView({ query, country, city, results }: Props) {
           </div>
         </Section>
       )}
+
+      {(tab === "all" || tab === "resources") &&
+        (results.resources?.length ?? 0) > 0 && (
+          <Section title="Resources" icon={FolderOpen}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+              {results.resources.map((r) => (
+                <Link
+                  key={r.id}
+                  href={`/education/resources/${r.id}`}
+                  className="block p-4 rounded-xl border border-border hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                >
+                  <p className="font-semibold text-foreground">{r.title}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {r.category || "Resource"}
+                    {r.file_name ? ` · ${r.file_name}` : ""}
+                  </p>
+                  {r.description ? (
+                    <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
+                      {r.description}
+                    </p>
+                  ) : null}
+                </Link>
+              ))}
+            </div>
+          </Section>
+        )}
 
       {query && totalCount === 0 && (
         <div className="text-center py-16 text-muted-foreground">

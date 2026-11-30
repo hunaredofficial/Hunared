@@ -73,6 +73,7 @@ async function searchAll(query: string, country?: string, city?: string) {
       companies: [],
       listings: [],
       articles: [],
+      resources: [],
     };
   }
 
@@ -84,6 +85,7 @@ async function searchAll(query: string, country?: string, city?: string) {
       companies: [],
       listings: [],
       articles: [],
+      resources: [],
     };
   }
 
@@ -156,7 +158,7 @@ async function searchAll(query: string, country?: string, city?: string) {
   if (country) companiesQuery = companiesQuery.eq("country", country);
   if (city) companiesQuery = companiesQuery.ilike("city", `%${city}%`);
 
-  // Business
+  // Marketplace
   let listingsQuery = supabase
     .from("marketplace_listings")
     .select(
@@ -191,13 +193,26 @@ async function searchAll(query: string, country?: string, city?: string) {
     );
   }
 
-  const [jobsRes, profilesRes, companiesRes, listingsRes, articlesRes] =
+  let resourcesQuery = supabase
+    .from("learning_resources")
+    .select("id, title, description, category, file_name")
+    .eq("status", "approved")
+    .limit(24);
+
+  for (const token of tokens) {
+    resourcesQuery = resourcesQuery.or(
+      orIlike(["title", "description", "category", "file_name"], token)
+    );
+  }
+
+  const [jobsRes, profilesRes, companiesRes, listingsRes, articlesRes, resourcesRes] =
     await Promise.all([
       jobsQuery,
       profilesQuery,
       companiesQuery,
       listingsQuery,
       articlesQuery,
+      resourcesQuery,
     ]);
 
   function scoreText(text: string): number {
@@ -260,12 +275,22 @@ async function searchAll(query: string, country?: string, city?: string) {
     .reverse()
     .slice(0, 12);
 
+  const resources = [...(resourcesRes.data ?? [])]
+    .sort(
+      (a, b) =>
+        scoreText(`${a.title} ${a.category || ""} ${a.description || ""}`) -
+        scoreText(`${b.title} ${b.category || ""} ${b.description || ""}`)
+    )
+    .reverse()
+    .slice(0, 12);
+
   return {
     jobs,
     candidates,
     companies,
     listings,
     articles,
+    resources,
   };
 }
 
