@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
 import {
   Menu,
@@ -57,6 +57,8 @@ export function Header() {
   const pathname = usePathname();
   const { isSignedIn } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [headerQuery, setHeaderQuery] = useState("");
+  const router = useRouter();
 
   useEffect(() => {
     setMobileOpen(false);
@@ -66,8 +68,37 @@ export function Header() {
     <header className="fixed z-50 inset-x-0 top-0 w-full border-b border-border/50 bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto w-full max-w-7xl px-3 sm:px-5 lg:px-6">
         <div className="flex h-14 items-center justify-between gap-2 min-w-0">
-          <div className="shrink-0 min-w-0 flex items-center self-center">
+          <div className="shrink-0 min-w-0 flex items-center self-center gap-2 sm:gap-3">
             <HunaredLogo size="md" />
+
+            {/* LinkedIn-style header search */}
+            <form
+              role="search"
+              className="flex items-center min-w-0"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = headerQuery.trim();
+                if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
+                else router.push("/search");
+              }}
+            >
+              <label className="relative flex items-center w-[8.5rem] xs:w-[10rem] sm:w-[12rem] md:w-[14rem] lg:w-[17rem] max-w-[40vw] sm:max-w-none">
+                <Search className="pointer-events-none absolute left-3 h-4 w-4 text-muted-foreground" />
+                <input
+                  type="search"
+                  value={headerQuery}
+                  onChange={(e) => setHeaderQuery(e.target.value)}
+                  placeholder="Search"
+                  className={cn(
+                    "h-9 w-full rounded-full border border-border/60 bg-muted/50",
+                    "pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground",
+                    "outline-none focus:border-primary/50 focus:bg-muted/70 focus:ring-2 focus:ring-primary/20",
+                    "transition"
+                  )}
+                  aria-label="Search Hunared"
+                />
+              </label>
+            </form>
           </div>
 
           <nav
