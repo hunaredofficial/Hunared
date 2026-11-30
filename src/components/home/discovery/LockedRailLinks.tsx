@@ -2,21 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { HunaredLogo } from "@/components/brand/HunaredLogo";
 
 const TOP_GAP = 80; // ~ top-20 — clear space under fixed header
 
 const RAIL_LINKS = [
   { href: "/about", label: "About" },
   { href: "/help", label: "Help Center" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Services" },
+  { href: "/dashboard/premium-ads", label: "Advertisement" },
   { href: "/contact", label: "Contact" },
-  { href: "/jobs", label: "Jobs" },
-  { href: "/business", label: "Business" },
-  { href: "/companies", label: "Companies" },
-  { href: "/candidates", label: "Talent" },
-  { href: "/education", label: "Learning" },
-  { href: "/mindspace", label: "MindSpace" },
 ];
 
 /**
@@ -38,11 +34,9 @@ export function LockedRailLinks() {
       const a = anchor.getBoundingClientRect();
       const b = el.getBoundingClientRect();
 
-      // Prefer live width from anchor (column width)
       const width = a.width || b.width;
       const left = a.left;
 
-      // Lock when the natural position would go above TOP_GAP
       const shouldLock = a.top <= TOP_GAP;
       setLocked(shouldLock);
       setBox({ left, width, height: b.height || el.offsetHeight });
@@ -63,46 +57,50 @@ export function LockedRailLinks() {
   }, []);
 
   return (
-    <>
-      {/* Anchor marks the natural flow position in the right column */}
-      <div ref={anchorRef} className="w-full">
-        {/* Spacer when locked so layout does not jump */}
-        {locked ? <div style={{ height: box.height || 72 }} aria-hidden /> : null}
+    <div ref={anchorRef} className="w-full">
+      {locked ? <div style={{ height: box.height || 88 }} aria-hidden /> : null}
 
-        <div
-          ref={boxRef}
-          className="px-2 pt-3 pb-3 rounded-lg border border-border/40 bg-background/95 shadow-sm backdrop-blur-sm"
-          style={
-            locked
-              ? {
-                  position: "fixed",
-                  top: TOP_GAP,
-                  left: box.left,
-                  width: box.width,
-                  zIndex: 30,
-                }
-              : undefined
-          }
+      <div
+        ref={boxRef}
+        className="px-3 pt-3 pb-3 rounded-lg border border-border/40 bg-background/95 shadow-sm backdrop-blur-sm"
+        style={
+          locked
+            ? {
+                position: "fixed",
+                top: TOP_GAP,
+                left: box.left,
+                width: box.width,
+                zIndex: 30,
+              }
+            : undefined
+        }
+      >
+        <nav
+          aria-label="Site"
+          className="flex flex-wrap gap-x-2.5 gap-y-1.5 text-[11px] text-muted-foreground justify-center text-center leading-relaxed"
         >
-          <nav
-            aria-label="Site"
-            className="flex flex-wrap gap-x-2.5 gap-y-1.5 text-[11px] text-muted-foreground justify-center text-center leading-relaxed"
-          >
-            {RAIL_LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="hover:text-primary hover:underline underline-offset-2"
-              >
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-          <p className="mt-2 text-center text-[11px] text-muted-foreground/80">
+          {RAIL_LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="hover:text-primary hover:underline underline-offset-2"
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="mt-2.5 flex items-center justify-center gap-1.5">
+          <HunaredLogo
+            size="sm"
+            showWordmark={false}
+            className="!gap-0 opacity-90"
+          />
+          <p className="text-[11px] text-muted-foreground/90">
             Hunared © {new Date().getFullYear()}
           </p>
         </div>
       </div>
-    </>
+    </div>
   );
 }
