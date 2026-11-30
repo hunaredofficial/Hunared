@@ -13,9 +13,8 @@ import {
   Search as SearchIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { COUNTRIES } from "@/lib/countries";
-import { useGeo } from "@/components/providers/GeoProvider";
 import { CityCombobox } from "@/components/shared/CityCombobox";
+import { CountryCombobox } from "@/components/shared/CountryCombobox";
 
 type Job = {
   id: string;
@@ -108,7 +107,6 @@ type TabKey =
 
 export function SearchResultsView({ query, country, city, results }: Props) {
   const router = useRouter();
-  const geo = useGeo();
   const [keyword, setKeyword] = useState(query);
   const [selectedCountry, setSelectedCountry] = useState(country);
   const [cityInput, setCityInput] = useState(city);
@@ -127,18 +125,6 @@ export function SearchResultsView({ query, country, city, results }: Props) {
     results.listings.length +
     results.articles.length +
     (results.resources?.length ?? 0);
-
-  // Auto-prefill COUNTRY only when URL has none (city stays empty = All Cities)
-  useEffect(() => {
-    if (geo.loading) return;
-    if (country) return;
-    if (!geo.countryCode) return;
-
-    const params = new URLSearchParams();
-    if (keyword.trim()) params.set("q", keyword.trim());
-    params.set("country", geo.countryCode);
-    router.replace(`/search?${params.toString()}`);
-  }, [geo.loading, geo.countryCode, country, keyword, router]);
 
   function updateFilters(
     newKeyword: string,
@@ -210,29 +196,17 @@ export function SearchResultsView({ query, country, city, results }: Props) {
             className="flex-1 min-w-0 h-11 rounded-lg border border-input bg-background px-4 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-primary/40"
           />
 
-          <select
-            data-color-scheme="dark"
+          <CountryCombobox
+            id="search-country"
             value={selectedCountry}
-            onChange={(e) => {
-              const v = e.target.value;
-              setSelectedCountry(v);
+            onChange={(code) => {
+              setSelectedCountry(code);
               setCityInput("");
             }}
-            className="[color-scheme:dark] h-11 w-full sm:w-[11rem] shrink-0 rounded-lg border border-input bg-background text-foreground px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
-          >
-            <option className="bg-background text-foreground" value="">
-              All Countries
-            </option>
-            {COUNTRIES.map((c) => (
-              <option
-                className="bg-background text-foreground"
-                key={c.code}
-                value={c.code}
-              >
-                {c.name}
-              </option>
-            ))}
-          </select>
+            size="md"
+            className="w-full sm:w-[11rem] shrink-0"
+            inputClassName="h-11 rounded-lg"
+          />
 
           <CityCombobox
             id="search-city"
