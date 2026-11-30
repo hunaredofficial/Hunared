@@ -2,22 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { HunaredLogo } from "@/components/brand/HunaredLogo";
 
-const TOP_GAP = 80; // ~ top-20 — clear space under fixed header
+const TOP_GAP = 80;
 
 const RAIL_LINKS = [
   { href: "/about", label: "About" },
-  { href: "/help", label: "Help Center" },
   { href: "/privacy", label: "Privacy Policy" },
-  { href: "/terms", label: "Terms of Services" },
   { href: "/dashboard/premium-ads", label: "Advertisement" },
+  { href: "/terms", label: "Terms of Services" },
+  { href: "/agent", label: "Agent" },
+  { href: "/help", label: "Help Center" },
   { href: "/contact", label: "Contact" },
 ];
 
 /**
- * Scrolls with the page until it reaches the header gap, then locks fixed
- * so further scroll does not move it up.
+ * Scrolls with the page until it reaches the header gap, then locks fixed.
  */
 export function LockedRailLinks() {
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -33,10 +32,8 @@ export function LockedRailLinks() {
 
       const a = anchor.getBoundingClientRect();
       const b = el.getBoundingClientRect();
-
       const width = a.width || b.width;
       const left = a.left;
-
       const shouldLock = a.top <= TOP_GAP;
       setLocked(shouldLock);
       setBox({ left, width, height: b.height || el.offsetHeight });
@@ -58,7 +55,7 @@ export function LockedRailLinks() {
 
   return (
     <div ref={anchorRef} className="w-full">
-      {locked ? <div style={{ height: box.height || 88 }} aria-hidden /> : null}
+      {locked ? <div style={{ height: box.height || 80 }} aria-hidden /> : null}
 
       <div
         ref={boxRef}
@@ -90,11 +87,14 @@ export function LockedRailLinks() {
           ))}
         </nav>
 
-        <div className="mt-2.5 flex items-center justify-center gap-1.5">
-          <HunaredLogo
-            size="sm"
-            showWordmark={false}
-            className="!gap-0 opacity-90"
+        <div className="mt-2 flex items-center justify-center gap-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/logos/hunared-mark.png?v=20261117gold"
+            alt=""
+            width={14}
+            height={14}
+            className="h-3.5 w-3.5 object-contain opacity-90"
           />
           <p className="text-[11px] text-muted-foreground/90">
             Hunared © {new Date().getFullYear()}
