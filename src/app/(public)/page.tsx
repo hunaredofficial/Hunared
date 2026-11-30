@@ -5,7 +5,6 @@ import { DiscoveryFeedClient } from "@/components/home/discovery/DiscoveryFeedCl
 import { LeftSidebar } from "@/components/home/discovery/LeftSidebar";
 import { RightSidebar } from "@/components/home/discovery/RightSidebar";
 import { RecommendedBlock } from "@/components/home/discovery/RecommendedBlock";
-import { DiscoverySearchBar } from "@/components/home/discovery/DiscoverySearchBar";
 import {
   getDiscoveryFeedPage,
   getFeedSidebarData,
@@ -76,8 +75,6 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-muted/30">
-      <DiscoverySearchBar />
-
       <div className="mx-auto max-w-6xl px-3 sm:px-4 lg:px-5 py-4 lg:py-5">
         <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_300px] gap-3 lg:gap-4 items-start">
           {/* Left — locked under header while center scrolls */}
