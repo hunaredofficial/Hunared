@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-const TOP_GAP = 80;
+const TOP_GAP = 80; // space under fixed header
 
 const RAIL_LINKS = [
   { href: "/about", label: "About" },
@@ -16,7 +16,8 @@ const RAIL_LINKS = [
 ];
 
 /**
- * Scrolls with the page until it reaches the header gap, then locks fixed.
+ * Moves up with scroll until it reaches the header gap, then locks fixed
+ * so further scrolling does not move it up.
  */
 export function LockedRailLinks() {
   const anchorRef = useRef<HTMLDivElement>(null);
