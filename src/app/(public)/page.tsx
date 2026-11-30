@@ -80,9 +80,11 @@ export default async function HomePage() {
 
       <div className="mx-auto max-w-6xl px-3 sm:px-4 lg:px-5 py-4 lg:py-5">
         <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_300px] gap-3 lg:gap-4 items-start">
-          {/* Left rail — locked / sticky while feed scrolls */}
-          <aside className="hidden lg:block sticky top-16 self-start z-[1]">
-            <LeftSidebar />
+          {/* Left — locked under header while center scrolls */}
+          <aside className="hidden lg:block w-full max-w-[240px] h-fit sticky top-20 self-start z-[5]">
+            <div className="w-full">
+              <LeftSidebar />
+            </div>
           </aside>
 
           <main className="min-w-0 space-y-3">
@@ -100,8 +102,8 @@ export default async function HomePage() {
             />
           </main>
 
-          {/* Right — scrolls up until ~80px under header, then stops */}
-          <aside className="hidden lg:block sticky top-20 self-start z-[1]">
+          {/* Right — stops with gap under header */}
+          <aside className="hidden lg:block w-full max-w-[300px] h-fit sticky top-20 self-start z-[4]">
             <RightSidebar data={sidebar} />
           </aside>
         </div>

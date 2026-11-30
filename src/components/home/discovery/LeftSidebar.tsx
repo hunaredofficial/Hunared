@@ -38,9 +38,8 @@ const DEFAULT_IDS = [
   "dashboard",
   "saved",
   "listings",
-  "jobs",
   "companies",
-  "talent",
+  "notifications",
 ];
 
 const LS_QUICK = "hunared_quick_access";
@@ -84,7 +83,7 @@ export function LeftSidebar() {
     .filter(Boolean) as (typeof QUICK_ACCESS_CATALOG)[number][];
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 h-fit">
       <div className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden">
         <div
           className="h-16 bg-gradient-to-r from-primary/30 via-primary/10 to-transparent bg-cover bg-center"

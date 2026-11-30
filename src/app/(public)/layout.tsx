@@ -7,7 +7,7 @@ import { MessagesPanel } from "@/components/messages/MessagesPanel";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col overflow-visible">
       <Header />
       {/* Single sitewide header banner — one active campaign at a time */}
       <div className="w-full border-b border-border/15">
@@ -18,7 +18,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           />
         </div>
       </div>
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 overflow-visible min-h-0">{children}</main>
       <div className="w-full border-t border-border/15">
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3">
           <PremiumAdSlot
