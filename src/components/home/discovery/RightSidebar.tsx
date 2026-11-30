@@ -9,6 +9,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import type { FeedSidebarData } from "@/lib/home/feed";
+import { LockedRailLinks } from "@/components/home/discovery/LockedRailLinks";
 import {
   IconSumbreak,
   IconMemory,
@@ -43,19 +44,6 @@ const PUZZLES = [
   },
 ];
 
-const RAIL_LINKS = [
-  { href: "/about", label: "About" },
-  { href: "/help", label: "Help Center" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
-  { href: "/contact", label: "Contact" },
-  { href: "/jobs", label: "Jobs" },
-  { href: "/business", label: "Business" },
-  { href: "/companies", label: "Companies" },
-  { href: "/candidates", label: "Talent" },
-  { href: "/education", label: "Learning" },
-  { href: "/mindspace", label: "MindSpace" },
-];
 
 export function RightSidebar({ data }: { data: FeedSidebarData }) {
   return (
@@ -163,29 +151,8 @@ export function RightSidebar({ data }: { data: FeedSidebarData }) {
         />
       )}
 
-      {/* Sticky under header with gap — LinkedIn-style site links */}
-      <div className="sticky top-20 z-[5] -mx-1 px-2 pt-3 pb-3 rounded-lg border border-border/40 bg-background/95 shadow-sm backdrop-blur-sm">
-        <nav
-          aria-label="Site"
-          className="flex flex-wrap gap-x-2.5 gap-y-1.5 text-[11px] text-muted-foreground justify-center text-center leading-relaxed"
-        >
-          {RAIL_LINKS.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="hover:text-primary hover:underline underline-offset-2"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <p className="mt-2 text-center text-[11px] text-muted-foreground/80">
-          Hunared © {new Date().getFullYear()}
-        </p>
-      </div>
 
-      {/* Spacer: keeps sticky links active while center feed keeps scrolling */}
-      <div className="h-[55vh] pointer-events-none" aria-hidden />
+      <LockedRailLinks />
     </div>
   );
 }
