@@ -132,15 +132,16 @@ export function Header() {
               );
             })}
 
-            {/* Notifications — opens center page */}
+            {/* Notifications — icons always visible; sign-in when logged out */}
             <Link
-              href="/notifications"
+              href={isSignedIn ? "/notifications" : "/sign-in"}
               className={cn(
                 "relative flex flex-col items-center justify-center gap-0.5 min-w-[3.25rem] px-1 py-1",
                 "text-muted-foreground hover:text-foreground transition-colors",
-                (pathname === "/notifications" ||
-                  pathname.startsWith("/notifications/") ||
-                  pathname === "/dashboard/notifications") &&
+                isSignedIn &&
+                  (pathname === "/notifications" ||
+                    pathname.startsWith("/notifications/") ||
+                    pathname === "/dashboard/notifications") &&
                   "text-primary"
               )}
             >
@@ -148,18 +149,31 @@ export function Header() {
               <span className="text-[11px] font-medium leading-none tracking-tight">
                 Notifications
               </span>
-              {(pathname === "/notifications" ||
-                pathname.startsWith("/notifications/") ||
-                pathname === "/dashboard/notifications") && (
+              {isSignedIn &&
+                (pathname === "/notifications" ||
+                  pathname.startsWith("/notifications/") ||
+                  pathname === "/dashboard/notifications") && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[2px] w-5 rounded-full bg-primary" />
               )}
             </Link>
-            <div className="relative flex flex-col items-center justify-center gap-0.5 min-w-[3rem] px-1 py-1 text-muted-foreground hover:text-foreground">
+            <Link
+              href={isSignedIn ? "#" : "/sign-in"}
+              onClick={(e) => {
+                if (isSignedIn) {
+                  e.preventDefault();
+                  window.dispatchEvent(new CustomEvent("hunared-messages-toggle"));
+                }
+              }}
+              className={cn(
+                "relative flex flex-col items-center justify-center gap-0.5 min-w-[3rem] px-1 py-1",
+                "text-muted-foreground hover:text-foreground transition-colors"
+              )}
+            >
               <MessagesHeaderIcon className="!h-6 !w-6" />
-              <span className="text-[11px] font-medium leading-none tracking-tight pointer-events-none">
+              <span className="text-[11px] font-medium leading-none tracking-tight">
                 Messages
               </span>
-            </div>
+            </Link>
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 max-w-full ml-auto">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { MessageSquare } from "lucide-react";
 import { useAuth } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
@@ -50,9 +51,23 @@ export function MessagesHeaderIcon({ className }: { className?: string }) {
     };
   }, [isSignedIn, load]);
 
-  if (!isLoaded || !isSignedIn) return null;
-
   const aria = count > 0 ? `Messages, ${count} unread` : "Messages";
+  const classes = cn(
+    "relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+    "text-muted-foreground hover:text-foreground hover:bg-muted/80",
+    "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+    open && isSignedIn && "bg-primary/15 text-primary",
+    className
+  );
+
+  // Signed out: show icon → sign-in
+  if (!isLoaded || !isSignedIn) {
+    return (
+      <Link href="/sign-in" title="Messages" aria-label="Messages" className={classes}>
+        <MessageSquare className="h-4 w-4" strokeWidth={2} />
+      </Link>
+    );
+  }
 
   return (
     <button
@@ -63,13 +78,7 @@ export function MessagesHeaderIcon({ className }: { className?: string }) {
       onClick={() => {
         window.dispatchEvent(new CustomEvent("hunared-messages-toggle"));
       }}
-      className={cn(
-        "relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-        "text-muted-foreground hover:text-foreground hover:bg-muted/80",
-        "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-        open && "bg-primary/15 text-primary",
-        className
-      )}
+      className={classes}
     >
       <MessageSquare className="h-4 w-4" strokeWidth={2} />
       {count > 0 && (

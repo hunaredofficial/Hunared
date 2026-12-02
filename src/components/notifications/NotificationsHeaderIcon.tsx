@@ -79,22 +79,27 @@ export function NotificationsHeaderIcon({
     };
   }, [isSignedIn, load]);
 
-  if (!isLoaded || !isSignedIn) return null;
-  if (prefs && prefs.showHeaderBell === false) return null;
+  // Always show icon (signed-out users see Bell → sign-in)
+  if (prefs && prefs.showHeaderBell === false && isSignedIn) return null;
 
-  const count = items.filter((n) =>
-    prefs ? isTypeEnabled(prefs, n.type, n.title, n.body) : true
-  ).length;
+  const count =
+    isSignedIn
+      ? items.filter((n) =>
+          prefs ? isTypeEnabled(prefs, n.type, n.title, n.body) : true
+        ).length
+      : 0;
 
   const active =
     pathname === "/notifications" ||
     pathname.startsWith("/notifications/") ||
     pathname === "/dashboard/notifications";
 
+  const href = isSignedIn ? "/notifications" : "/sign-in";
+
   const inner = (
     <>
       <Bell className="h-5 w-5" />
-      {count > 0 && !prefs?.silenceAll && (
+      {isSignedIn && count > 0 && !prefs?.silenceAll && (
         <span
           className={cn(
             "absolute -top-0.5 -right-0.5 min-w-[1.05rem] h-[1.05rem] px-0.5",
@@ -111,7 +116,7 @@ export function NotificationsHeaderIcon({
   const classes = cn(
     "relative inline-flex h-8 w-8 items-center justify-center rounded-lg",
     "text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors",
-    active && "text-primary",
+    active && isSignedIn && "text-primary",
     className
   );
 
@@ -121,7 +126,7 @@ export function NotificationsHeaderIcon({
 
   return (
     <Link
-      href="/notifications"
+      href={href}
       title="Notifications"
       aria-label={
         count > 0 ? `Notifications, ${count} unread` : "Notifications"
