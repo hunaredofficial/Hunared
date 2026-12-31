@@ -10,6 +10,7 @@ import {
   PenSquare,
   BookOpen,
   ShoppingBag,
+  UserRound,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -166,12 +167,9 @@ export function CreatePostBar() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatar} alt="" className="h-full w-full object-cover" />
           ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src="/assets/logos/hunared-mark.png?v=20261117gold"
-              alt="Hunared"
-              className="h-full w-full object-contain p-1.5 bg-background"
-            />
+            <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-slate-700/80 to-slate-900/90">
+              <UserRound className="h-6 w-6 text-slate-300" strokeWidth={1.75} />
+            </div>
           )}
         </div>
         <button
