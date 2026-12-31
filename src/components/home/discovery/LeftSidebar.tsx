@@ -86,8 +86,15 @@ export function LeftSidebar() {
     <div className="space-y-3 h-fit">
       <div className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden">
         <div
-          className="h-16 bg-gradient-to-r from-primary/30 via-primary/10 to-transparent bg-cover bg-center"
-          style={cover ? { backgroundImage: `url(${cover})` } : undefined}
+          className="h-16 bg-cover bg-center"
+          style={
+            cover
+              ? { backgroundImage: `url(${cover})` }
+              : {
+                  backgroundImage:
+                    "linear-gradient(135deg, rgba(253,196,21,0.38) 0%, rgba(59,130,246,0.28) 42%, rgba(15,23,42,0.92) 100%)",
+                }
+          }
         />
         <div className="px-4 pb-4 -mt-7">
           <div className="h-14 w-14 rounded-full border-2 border-card bg-muted overflow-hidden mb-2 shadow-sm">
@@ -95,9 +102,12 @@ export function LeftSidebar() {
               // eslint-disable-next-line @next/next/no-img-element
               <img src={avatar} alt="" className="h-full w-full object-cover" />
             ) : (
-              <div className="h-full w-full flex items-center justify-center text-lg font-semibold text-muted-foreground">
-                {name.slice(0, 1).toUpperCase()}
-              </div>
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src="/assets/logos/hunared-mark.png?v=20261117gold"
+                alt="Hunared"
+                className="h-full w-full object-contain p-1.5 bg-background"
+              />
             )}
           </div>
           {isSignedIn ? (
