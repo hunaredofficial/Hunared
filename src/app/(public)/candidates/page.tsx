@@ -11,9 +11,9 @@ import type { Metadata } from "next";
 import { PremiumAdSlot } from "@/components/ads/PremiumAdSlot";
 
 export const metadata: Metadata = {
-  title: "Candidates",
+  title: "People",
   description:
-    "Discover skilled professionals and job seekers on Hunared. Browse candidate profiles by profession, location, and availability.",
+    "Discover people and professionals on Hunared. Browse profiles by profession, location, and availability.",
 };
 
 const AVATAR_GRADIENTS = [
@@ -101,15 +101,15 @@ export default async function CandidatesPage({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
           <div className="flex flex-row items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Talent</h1>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">People</h1>
               <p className="text-sm text-muted-foreground mt-1">
                 {total > 0
                   ? `${total.toLocaleString()} professional${total !== 1 ? "s" : ""}`
-                  : "Find talent ready to work"}
+                  : "Find people ready to work"}
               </p>
             </div>
             <Button size="sm" className="shrink-0 font-semibold" asChild>
-              <Link href="/register?goal=seeker">Add Candidate</Link>
+              <Link href="/register?goal=seeker">Join as People</Link>
             </Button>
           </div>
         </div>
@@ -168,7 +168,7 @@ export default async function CandidatesPage({
 
             {candidates.length === 0 ? (
               <div className="text-center py-16 border border-dashed border-border rounded-lg">
-                <p className="text-muted-foreground text-lg">No candidates found.</p>
+                <p className="text-muted-foreground text-lg">No people found.</p>
                 {hasFilters && (
                   <Button variant="outline" className="mt-4" asChild>
                     <Link href="/candidates">Clear filters</Link>
@@ -307,7 +307,7 @@ function CandidateCard({ candidate }: { candidate: Partial<Profile> }) {
           className="mt-4 w-full h-7 text-xs gap-1 group-hover:border-primary/50 py-4"
           asChild
         >
-          <Link href={`/candidates/${candidate.id}`}>
+          <Link href={candidate.username ? `/u/${encodeURIComponent(candidate.username)}` : `/u/${candidate.id}`}>
             View Profile <ArrowRight className="h-3 w-3" />
           </Link>
         </Button>
