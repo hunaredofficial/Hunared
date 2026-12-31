@@ -87,40 +87,23 @@ export function LeftSidebar() {
       <div className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden">
         <style
           dangerouslySetInnerHTML={{
-            __html: `
-@keyframes hunared-world-bg {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-.hunared-world-cover {
-  background-image: linear-gradient(
-    120deg,
-    #e11d48 0%,
-    #f59e0b 14%,
-    #eab308 28%,
-    #22c55e 42%,
-    #14b8a6 56%,
-    #0ea5e9 70%,
-    #3b82f6 84%,
-    #8b5cf6 92%,
-    #ec4899 100%
-  );
-  background-size: 340% 340%;
-  animation: hunared-world-bg 12s ease-in-out infinite;
-}
-`,
+            __html: [
+              ".hunared-default-cover{background-color:#0b1220;background-image:radial-gradient(ellipse 90% 120% at 10% 0%,rgba(253,196,21,0.18),transparent 55%),radial-gradient(ellipse 70% 90% at 95% 100%,rgba(37,99,235,0.35),transparent 50%),radial-gradient(ellipse 50% 60% at 50% 50%,rgba(30,58,138,0.45),transparent 70%),linear-gradient(145deg,#070b14 0%,#0f1a2e 35%,#132a4a 62%,#0c1929 100%);overflow:hidden}",
+              ".hunared-default-cover::before{content:'';position:absolute;inset:0;opacity:.5;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' fill='none'%3E%3Ccircle cx='55' cy='38' r='26' stroke='%23FDC415' stroke-opacity='0.22' stroke-width='1'/%3E%3Ccircle cx='55' cy='38' r='16' stroke='%23FDC415' stroke-opacity='0.14' stroke-width='0.8'/%3E%3Ccircle cx='330' cy='72' r='34' stroke='%2360a5fa' stroke-opacity='0.22' stroke-width='1'/%3E%3Ccircle cx='330' cy='72' r='20' stroke='%2360a5fa' stroke-opacity='0.12' stroke-width='0.8'/%3E%3Cpath d='M55 38L130 52L195 28L255 58L330 72' stroke='%23FDC415' stroke-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='130' cy='52' r='2.4' fill='%23FDC415' fill-opacity='0.55'/%3E%3Ccircle cx='195' cy='28' r='2.4' fill='%23FDC415' fill-opacity='0.45'/%3E%3Ccircle cx='255' cy='58' r='2.4' fill='%2360a5fa' fill-opacity='0.5'/%3E%3Ccircle cx='55' cy='38' r='3' fill='%23FDC415' fill-opacity='0.6'/%3E%3Ccircle cx='330' cy='72' r='3' fill='%2360a5fa' fill-opacity='0.55'/%3E%3Cpath d='M15 100Q100 68 180 92T355 82' stroke='%233b82f6' stroke-opacity='0.18' stroke-width='1.2'/%3E%3Cpath d='M30 14Q120 42 220 18T385 38' stroke='%23FDC415' stroke-opacity='0.14' stroke-width='1'/%3E%3Cg fill='%23FDC415' fill-opacity='0.14'%3E%3Ccircle cx='88' cy='88' r='1.1'/%3E%3Ccircle cx='112' cy='22' r='1.1'/%3E%3Ccircle cx='168' cy='68' r='1.1'/%3E%3Ccircle cx='238' cy='38' r='1.1'/%3E%3Ccircle cx='278' cy='96' r='1.1'/%3E%3Ccircle cx='358' cy='24' r='1.1'/%3E%3C/g%3E%3C/svg%3E\");background-size:cover;background-position:center;pointer-events:none;animation:hunared-cover-shimmer 9s ease-in-out infinite}",
+              ".hunared-default-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(7,11,20,0.4) 100%);pointer-events:none}",
+              "@keyframes hunared-cover-shimmer{0%,100%{opacity:.4}50%{opacity:.65}}",
+            ].join(""),
           }}
         />
-        {/* Cover sits behind; avatar row is z-10 so icon is always in front */}
-        <div className="relative h-[4.5rem] overflow-hidden">
+        {/* Premium default cover; custom image when user uploaded */}
+        <div className="relative h-20 overflow-hidden">
           {cover ? (
             <div
               className="absolute inset-0 bg-cover bg-center"
               style={{ backgroundImage: `url(${cover})` }}
             />
           ) : (
-            <div className="absolute inset-0 hunared-world-cover" />
+            <div className="absolute inset-0 hunared-default-cover" aria-hidden />
           )}
         </div>
         <div className="relative z-10 px-4 pb-4 -mt-9">
