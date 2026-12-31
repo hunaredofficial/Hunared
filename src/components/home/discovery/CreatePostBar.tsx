@@ -166,9 +166,12 @@ export function CreatePostBar() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatar} alt="" className="h-full w-full object-cover" />
           ) : (
-            <div className="h-full w-full flex items-center justify-center text-sm font-semibold text-muted-foreground">
-              {name.slice(0, 1).toUpperCase()}
-            </div>
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/assets/logos/hunared-mark.png?v=20261117gold"
+              alt="Hunared"
+              className="h-full w-full object-contain p-1.5 bg-background"
+            />
           )}
         </div>
         <button
