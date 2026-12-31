@@ -47,7 +47,7 @@ type NavItem = {
 /** Primary nav — simple links with icons (no dropdowns). */
 const NAV_ITEMS: NavItem[] = [
   { label: "Jobs", href: "/jobs", icon: Briefcase },
-  { label: "Talent", href: "/candidates", icon: Users },
+  { label: "People", href: "/people", icon: Users },
   { label: "Companies", href: "/companies", icon: Building2 },
   { label: "Business", href: "/business", icon: Tag },
   { label: "Learning", href: "/education", icon: GraduationCap },
@@ -132,16 +132,15 @@ export function Header() {
               );
             })}
 
-            {/* Notifications — icons always visible; sign-in when logged out */}
+            {/* Notifications — opens center page */}
             <Link
-              href={isSignedIn ? "/notifications" : "/sign-in"}
+              href="/notifications"
               className={cn(
                 "relative flex flex-col items-center justify-center gap-0.5 min-w-[3.25rem] px-1 py-1",
                 "text-muted-foreground hover:text-foreground transition-colors",
-                isSignedIn &&
-                  (pathname === "/notifications" ||
-                    pathname.startsWith("/notifications/") ||
-                    pathname === "/dashboard/notifications") &&
+                (pathname === "/notifications" ||
+                  pathname.startsWith("/notifications/") ||
+                  pathname === "/dashboard/notifications") &&
                   "text-primary"
               )}
             >
@@ -149,31 +148,18 @@ export function Header() {
               <span className="text-[11px] font-medium leading-none tracking-tight">
                 Notifications
               </span>
-              {isSignedIn &&
-                (pathname === "/notifications" ||
-                  pathname.startsWith("/notifications/") ||
-                  pathname === "/dashboard/notifications") && (
+              {(pathname === "/notifications" ||
+                pathname.startsWith("/notifications/") ||
+                pathname === "/dashboard/notifications") && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[2px] w-5 rounded-full bg-primary" />
               )}
             </Link>
-            <Link
-              href={isSignedIn ? "#" : "/sign-in"}
-              onClick={(e) => {
-                if (isSignedIn) {
-                  e.preventDefault();
-                  window.dispatchEvent(new CustomEvent("hunared-messages-toggle"));
-                }
-              }}
-              className={cn(
-                "relative flex flex-col items-center justify-center gap-0.5 min-w-[3rem] px-1 py-1",
-                "text-muted-foreground hover:text-foreground transition-colors"
-              )}
-            >
+            <div className="relative flex flex-col items-center justify-center gap-0.5 min-w-[3rem] px-1 py-1 text-muted-foreground hover:text-foreground">
               <MessagesHeaderIcon className="!h-6 !w-6" />
-              <span className="text-[11px] font-medium leading-none tracking-tight">
+              <span className="text-[11px] font-medium leading-none tracking-tight pointer-events-none">
                 Messages
               </span>
-            </Link>
+            </div>
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 max-w-full ml-auto">
