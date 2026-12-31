@@ -6,11 +6,13 @@ import { auth } from "@clerk/nextjs/server";
 import {
   ArrowLeft,
   Briefcase,
+  Calendar,
   FileText,
   MapPin,
   ShoppingBag,
   UserRound,
-  Calendar,
+  Globe,
+  BadgeCheck,
 } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase";
 import { Badge } from "@/components/ui/badge";
@@ -40,7 +42,7 @@ type ProfileRow = {
 };
 
 const ROLE_LABEL: Record<string, string> = {
-  seeker: "People",
+  seeker: "Professional",
   employer: "Company",
   personal: "Member",
   team: "Team",
@@ -68,7 +70,6 @@ async function loadProfile(key: string): Promise<ProfileRow | null> {
   try {
     const supabase = createAdminClient();
     const decoded = decodeURIComponent(key);
-    // username first
     let { data } = await supabase
       .from("profiles")
       .select(
@@ -110,17 +111,12 @@ export default async function PublicProfilePage({
   const profile = await loadProfile(username);
   if (!profile) notFound();
 
-  // Privacy: seekers not listed publicly are only fully visible to self
   const isOwner = userId === profile.id;
   const isPublic =
     profile.listed_publicly ||
     profile.role === "employer" ||
     profile.role === "team" ||
     isOwner;
-
-  if (!isPublic && !isOwner) {
-    // Still allow minimal identity if they posted publicly — check posts later
-  }
 
   const supabase = createAdminClient();
 
@@ -174,18 +170,21 @@ export default async function PublicProfilePage({
   if (!isPublic && !hasPublicContent) notFound();
 
   const place =
-    [profile.city, profile.country || profile.location].filter(Boolean).join(", ") ||
-    null;
+    [profile.city, profile.country || profile.location].filter(Boolean).join(", ") || null;
   const roleLabel = ROLE_LABEL[profile.role] || "Member";
   const joined = new Date(profile.created_at).toLocaleDateString("en-GB", {
     month: "long",
     year: "numeric",
   });
-  const initials = profile.full_name
+  const initials = (profile.full_name || profile.username || "U")
     .split(" ")
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
+
+  const base = profile.username
+    ? `/u/${encodeURIComponent(profile.username)}`
+    : `/u/${profile.id}`;
 
   const tabs = [
     { id: "posts", label: "Posts", count: posts.length },
@@ -195,176 +194,206 @@ export default async function PublicProfilePage({
     { id: "about", label: "About", count: null as number | null },
   ];
 
-  const base = profile.username
-    ? `/u/${encodeURIComponent(profile.username)}`
-    : `/u/${profile.id}`;
+  const displayName =
+    (profile.full_name && profile.full_name.trim()) ||
+    (profile.username ? `@${profile.username}` : "Hunared member");
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Cover */}
-      <div className="relative h-40 sm:h-52 overflow-hidden">
+      <div className="relative h-44 sm:h-56 md:h-64 w-full overflow-hidden">
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(120deg, #1e3a5f 0%, #1d4ed8 35%, #7c3aed 65%, #b45309 100%)",
-            backgroundSize: "200% 200%",
+              "linear-gradient(135deg, #0f172a 0%, #1e3a8a 28%, #2563eb 55%, #4f46e5 78%, #0ea5e9 100%)",
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
-        <div className="absolute top-4 left-4 sm:left-6">
-          <Button variant="secondary" size="sm" className="h-8 rounded-lg bg-background/80 backdrop-blur" asChild>
+        <div
+          className="absolute inset-0 opacity-30"
+          style={{
+            backgroundImage:
+              "radial-gradient(ellipse 80% 60% at 20% 30%, rgba(253,196,21,0.35), transparent 50%), radial-gradient(ellipse 60% 50% at 85% 70%, rgba(56,189,248,0.4), transparent 45%)",
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+        <div className="absolute top-4 left-4 sm:left-6 z-10">
+          <Button
+            variant="secondary"
+            size="sm"
+            className="h-8 rounded-full bg-black/30 hover:bg-black/45 text-white border-0 backdrop-blur-sm"
+            asChild
+          >
             <Link href="/people">
-              <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+              <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />
               People
             </Link>
           </Button>
         </div>
       </div>
 
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 -mt-12 sm:-mt-14 pb-16">
-        {/* Identity card */}
-        <div className="rounded-2xl border border-border/50 bg-card shadow-sm p-4 sm:p-6">
-          <div className="flex flex-col sm:flex-row sm:items-end gap-4">
-            <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 border-card bg-muted overflow-hidden shadow-lg shrink-0 -mt-2 sm:-mt-10 ring-1 ring-black/10">
-              {profile.avatar_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={profile.avatar_url}
-                  alt={profile.full_name}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-slate-600 to-slate-800 text-2xl font-semibold text-white">
-                  {initials || <UserRound className="h-10 w-10 text-slate-200" />}
-                </div>
-              )}
-            </div>
-
-            <div className="flex-1 min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight truncate">
-                  {profile.full_name}
-                </h1>
-                <Badge variant="secondary" className="rounded-md text-[11px]">
-                  {roleLabel}
-                </Badge>
-                {profile.available_for_hire ? (
-                  <Badge className="rounded-md text-[11px] bg-emerald-600/90">
-                    Open to work
-                  </Badge>
-                ) : null}
-              </div>
-              {profile.username ? (
-                <p className="text-sm text-muted-foreground">@{profile.username}</p>
-              ) : null}
-              {profile.profession ? (
-                <p className="text-sm font-medium text-foreground/90">{profile.profession}</p>
-              ) : null}
-              <div className="flex flex-wrap gap-3 text-xs text-muted-foreground pt-0.5">
-                {place ? (
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5" />
-                    {place}
-                  </span>
-                ) : null}
-                <span className="inline-flex items-center gap-1">
-                  <Calendar className="h-3.5 w-3.5" />
-                  Joined {joined}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2 shrink-0">
-              {isOwner ? (
-                <Button size="sm" className="rounded-lg" asChild>
-                  <Link href="/dashboard/profile">Edit profile</Link>
-                </Button>
-              ) : (
-                <>
-                  <MessageButton
-                    recipientId={profile.id}
-                    contextType="general"
-                    contextTitle={profile.full_name}
-                    contextHref={base}
-                    className="h-9 rounded-lg"
-                  />
-                  {userId ? null : (
-                    <Button size="sm" variant="outline" className="rounded-lg" asChild>
-                      <Link href={`/sign-in?redirect_url=${encodeURIComponent(base)}`}>
-                        Sign in to connect
-                      </Link>
-                    </Button>
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 -mt-16 sm:-mt-20 pb-20 relative z-10">
+        <div className="rounded-2xl border border-border/60 bg-card shadow-lg overflow-hidden">
+          <div className="p-5 sm:p-7">
+            <div className="flex flex-col sm:flex-row gap-5 sm:gap-6">
+              <div className="shrink-0 -mt-2 sm:-mt-4 self-start">
+                <div className="h-[5.5rem] w-[5.5rem] sm:h-28 sm:w-28 rounded-full border-[4px] border-card bg-muted overflow-hidden shadow-xl ring-1 ring-black/10">
+                  {profile.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={profile.avatar_url}
+                      alt={displayName}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-slate-600 to-slate-900 text-2xl sm:text-3xl font-bold text-white">
+                      {initials || <UserRound className="h-10 w-10 text-slate-300" />}
+                    </div>
                   )}
-                </>
-              )}
+                </div>
+              </div>
+
+              <div className="flex-1 min-w-0 space-y-2 pt-0 sm:pt-1">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h1 className="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-foreground leading-tight">
+                        {displayName}
+                      </h1>
+                      {profile.listed_publicly ? (
+                        <BadgeCheck className="h-5 w-5 text-primary shrink-0" aria-label="Public profile" />
+                      ) : null}
+                    </div>
+                    {profile.username ? (
+                      <p className="text-sm text-muted-foreground font-medium">@{profile.username}</p>
+                    ) : null}
+                    {profile.profession ? (
+                      <p className="text-[15px] text-foreground/90 font-medium pt-0.5">{profile.profession}</p>
+                    ) : null}
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground pt-1">
+                      <Badge variant="secondary" className="rounded-md text-[10px] font-semibold uppercase tracking-wide">
+                        {roleLabel}
+                      </Badge>
+                      {profile.available_for_hire ? (
+                        <Badge className="rounded-md text-[10px] font-semibold bg-emerald-600 hover:bg-emerald-600">
+                          Open to work
+                        </Badge>
+                      ) : null}
+                      {place ? (
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5" />
+                          {place}
+                        </span>
+                      ) : null}
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5" />
+                        Joined {joined}
+                      </span>
+                      {profile.company_website ? (
+                        <a
+                          href={profile.company_website}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          className="inline-flex items-center gap-1 text-primary hover:underline"
+                        >
+                          <Globe className="h-3.5 w-3.5" />
+                          Website
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 shrink-0">
+                    {isOwner ? (
+                      <Button size="sm" className="rounded-lg h-9 px-4" asChild>
+                        <Link href="/dashboard/profile">Edit profile</Link>
+                      </Button>
+                    ) : (
+                      <>
+                        <MessageButton
+                          recipientId={profile.id}
+                          contextType="general"
+                          contextTitle={displayName}
+                          contextHref={base}
+                          className="h-9 rounded-lg"
+                        />
+                        {!userId ? (
+                          <Button size="sm" variant="outline" className="rounded-lg h-9" asChild>
+                            <Link href={`/sign-in?redirect_url=${encodeURIComponent(base)}`}>
+                              Sign in to connect
+                            </Link>
+                          </Button>
+                        ) : null}
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-4 sm:gap-6 pt-3 border-t border-border/50 mt-3">
+                  {[
+                    { label: "Posts", value: posts.length },
+                    { label: "Jobs", value: jobs.length },
+                    { label: "Listings", value: listings.length },
+                    { label: "Articles", value: articles.length },
+                  ].map((s) => (
+                    <div key={s.label} className="text-center min-w-[3.5rem]">
+                      <p className="text-base font-bold text-foreground tabular-nums">{s.value}</p>
+                      <p className="text-[11px] text-muted-foreground font-medium">{s.label}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Tabs */}
-          <div className="mt-5 flex gap-1 overflow-x-auto border-t border-border/50 pt-3">
-            {tabs.map((t) => {
-              const active = tab === t.id;
-              return (
-                <Link
-                  key={t.id}
-                  href={`${base}?tab=${t.id}`}
-                  className={cn(
-                    "px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition",
-                    active
-                      ? "bg-primary/15 text-primary"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-                  )}
-                >
-                  {t.label}
-                  {typeof t.count === "number" ? (
-                    <span className="ml-1 text-[11px] opacity-70">{t.count}</span>
-                  ) : null}
-                </Link>
-              );
-            })}
+          <div className="px-2 sm:px-4 border-t border-border/50 bg-muted/20">
+            <nav className="flex gap-0.5 overflow-x-auto">
+              {tabs.map((t) => {
+                const active = tab === t.id;
+                return (
+                  <Link
+                    key={t.id}
+                    href={`${base}?tab=${t.id}`}
+                    className={cn(
+                      "relative px-4 py-3 text-sm font-semibold whitespace-nowrap transition-colors",
+                      active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {t.label}
+                    {typeof t.count === "number" ? (
+                      <span className="ml-1.5 text-[11px] font-medium opacity-70">{t.count}</span>
+                    ) : null}
+                    {active ? (
+                      <span className="absolute bottom-0 left-2 right-2 h-0.5 rounded-full bg-primary" />
+                    ) : null}
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
         </div>
 
-        {/* Tab panels */}
-        <div className="mt-4 space-y-3">
+        <div className="mt-5 space-y-3">
           {tab === "about" && (
-            <div className="rounded-xl border border-border/50 bg-card p-5 space-y-4">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                About
-              </h2>
-              <dl className="grid gap-3 sm:grid-cols-2 text-sm">
-                <div>
-                  <dt className="text-muted-foreground text-xs">Full name</dt>
-                  <dd className="font-medium">{profile.full_name}</dd>
-                </div>
-                {profile.profession ? (
-                  <div>
-                    <dt className="text-muted-foreground text-xs">Profession</dt>
-                    <dd className="font-medium">{profile.profession}</dd>
-                  </div>
-                ) : null}
+            <div className="rounded-2xl border border-border/50 bg-card shadow-sm p-5 sm:p-6 space-y-5">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">About</h2>
+              <dl className="grid gap-4 sm:grid-cols-2 text-sm">
+                <Info label="Full name" value={displayName} />
+                {profile.profession ? <Info label="Profession" value={profile.profession} /> : null}
                 {profile.skill_level ? (
-                  <div>
-                    <dt className="text-muted-foreground text-xs">Skill level</dt>
-                    <dd className="font-medium capitalize">{profile.skill_level}</dd>
-                  </div>
+                  <Info label="Skill level" value={profile.skill_level.replace(/_/g, " ")} />
                 ) : null}
-                {place ? (
-                  <div>
-                    <dt className="text-muted-foreground text-xs">Location</dt>
-                    <dd className="font-medium">{place}</dd>
-                  </div>
-                ) : null}
+                {place ? <Info label="Location" value={place} /> : null}
+                <Info label="Member since" value={joined} />
+                <Info label="Account type" value={roleLabel} />
                 {profile.company_website ? (
-                  <div>
-                    <dt className="text-muted-foreground text-xs">Website</dt>
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs text-muted-foreground mb-0.5">Website</dt>
                     <dd>
                       <a
                         href={profile.company_website}
                         target="_blank"
                         rel="noopener noreferrer nofollow"
-                        className="text-primary hover:underline break-all"
+                        className="text-primary hover:underline break-all font-medium"
                       >
                         {profile.company_website}
                       </a>
@@ -373,17 +402,18 @@ export default async function PublicProfilePage({
                 ) : null}
                 {profile.company_address ? (
                   <div className="sm:col-span-2">
-                    <dt className="text-muted-foreground text-xs">Address</dt>
-                    <dd className="font-medium">{profile.company_address}</dd>
+                    <Info label="Address" value={profile.company_address} />
                   </div>
                 ) : null}
               </dl>
               {profile.job_interests && profile.job_interests.length > 0 ? (
                 <div>
-                  <p className="text-xs text-muted-foreground mb-2">Interests</p>
+                  <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">
+                    Interests
+                  </p>
                   <div className="flex flex-wrap gap-1.5">
                     {profile.job_interests.map((i) => (
-                      <Badge key={i} variant="outline" className="rounded-md font-normal">
+                      <Badge key={i} variant="outline" className="rounded-full font-normal px-2.5">
                         {i}
                       </Badge>
                     ))}
@@ -393,12 +423,12 @@ export default async function PublicProfilePage({
             </div>
           )}
 
-          {tab === "posts" && (
-            <>
-              {posts.length === 0 ? (
-                <Empty label="No public posts yet" icon={FileText} />
-              ) : (
-                posts.map((p: {
+          {tab === "posts" &&
+            (posts.length === 0 ? (
+              <Empty label="No public posts yet" icon={FileText} />
+            ) : (
+              posts.map(
+                (p: {
                   id: string;
                   title: string | null;
                   body: string;
@@ -407,34 +437,31 @@ export default async function PublicProfilePage({
                   likes_count?: number;
                   category: string | null;
                 }) => (
-                  <div
+                  <article
                     key={p.id}
-                    className="rounded-xl border border-border/50 bg-card p-4 space-y-2"
+                    className="rounded-2xl border border-border/50 bg-card shadow-sm p-4 sm:p-5 space-y-2.5"
                   >
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Badge variant="secondary" className="text-[10px] capitalize">
+                      <Badge variant="secondary" className="text-[10px] capitalize font-medium">
                         {p.post_type || p.category || "Update"}
                       </Badge>
                       <span>{formatRelativePosted(p.created_at)}</span>
                     </div>
-                    {p.title ? (
-                      <h3 className="font-semibold text-sm sm:text-base">{p.title}</h3>
-                    ) : null}
-                    <p className="text-sm text-foreground/90 whitespace-pre-wrap line-clamp-6">
+                    {p.title ? <h3 className="font-semibold text-[15px] leading-snug">{p.title}</h3> : null}
+                    <p className="text-sm text-foreground/90 whitespace-pre-wrap leading-relaxed line-clamp-8">
                       {p.body}
                     </p>
-                  </div>
-                ))
-              )}
-            </>
-          )}
+                  </article>
+                )
+              )
+            ))}
 
-          {tab === "jobs" && (
-            <>
-              {jobs.length === 0 ? (
-                <Empty label="No public jobs" icon={Briefcase} />
-              ) : (
-                jobs.map((j: {
+          {tab === "jobs" &&
+            (jobs.length === 0 ? (
+              <Empty label="No public jobs" icon={Briefcase} />
+            ) : (
+              jobs.map(
+                (j: {
                   id: string;
                   job_title: string;
                   country: string | null;
@@ -445,34 +472,28 @@ export default async function PublicProfilePage({
                   <Link
                     key={j.id}
                     href={`/jobs/${j.id}`}
-                    className="block rounded-xl border border-border/50 bg-card p-4 hover:border-primary/40 transition"
+                    className="flex items-start gap-3 rounded-2xl border border-border/50 bg-card shadow-sm p-4 hover:border-primary/40 hover:shadow-md transition"
                   >
-                    <div className="flex items-start gap-3">
-                      <div className="h-10 w-10 rounded-lg bg-blue-500/15 flex items-center justify-center shrink-0">
-                        <Briefcase className="h-4 w-4 text-blue-500" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-semibold text-sm truncate">{j.job_title}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {[j.company_name, j.city, j.country].filter(Boolean).join(" · ")}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
-                          {formatRelativePosted(j.created_at)}
-                        </p>
-                      </div>
+                    <div className="h-11 w-11 rounded-xl bg-blue-500/15 flex items-center justify-center shrink-0">
+                      <Briefcase className="h-5 w-5 text-blue-500" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-sm sm:text-[15px] truncate">{j.job_title}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {[j.company_name, j.city, j.country].filter(Boolean).join(" · ")}
+                      </p>
                     </div>
                   </Link>
-                ))
-              )}
-            </>
-          )}
+                )
+              )
+            ))}
 
-          {tab === "listings" && (
-            <>
-              {listings.length === 0 ? (
-                <Empty label="No public listings" icon={ShoppingBag} />
-              ) : (
-                listings.map((l: {
+          {tab === "listings" &&
+            (listings.length === 0 ? (
+              <Empty label="No public listings" icon={ShoppingBag} />
+            ) : (
+              listings.map(
+                (l: {
                   id: string;
                   title: string;
                   price: number | null;
@@ -485,41 +506,36 @@ export default async function PublicProfilePage({
                   <Link
                     key={l.id}
                     href={`/business/${l.id}`}
-                    className="block rounded-xl border border-border/50 bg-card p-4 hover:border-primary/40 transition"
+                    className="flex items-start gap-3 rounded-2xl border border-border/50 bg-card shadow-sm p-4 hover:border-primary/40 hover:shadow-md transition"
                   >
-                    <div className="flex items-start gap-3">
-                      <div className="h-12 w-12 rounded-lg bg-muted overflow-hidden shrink-0">
-                        {l.image_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={l.image_url} alt="" className="h-full w-full object-cover" />
-                        ) : (
-                          <div className="h-full w-full flex items-center justify-center">
-                            <ShoppingBag className="h-4 w-4 text-muted-foreground" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-semibold text-sm truncate">{l.title}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {[l.city, l.country].filter(Boolean).join(", ")}
-                          {l.price != null
-                            ? ` · ${l.currency || ""} ${l.price}`
-                            : ""}
-                        </p>
-                      </div>
+                    <div className="h-14 w-14 rounded-xl bg-muted overflow-hidden shrink-0">
+                      {l.image_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={l.image_url} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="h-full w-full flex items-center justify-center">
+                          <ShoppingBag className="h-5 w-5 text-muted-foreground" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-sm sm:text-[15px] truncate">{l.title}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {[l.city, l.country].filter(Boolean).join(", ")}
+                        {l.price != null ? ` · ${l.currency || ""} ${l.price}` : ""}
+                      </p>
                     </div>
                   </Link>
-                ))
-              )}
-            </>
-          )}
+                )
+              )
+            ))}
 
-          {tab === "articles" && (
-            <>
-              {articles.length === 0 ? (
-                <Empty label="No public articles" icon={FileText} />
-              ) : (
-                articles.map((a: {
+          {tab === "articles" &&
+            (articles.length === 0 ? (
+              <Empty label="No public articles" icon={FileText} />
+            ) : (
+              articles.map(
+                (a: {
                   id: string;
                   title: string;
                   category: string | null;
@@ -528,19 +544,27 @@ export default async function PublicProfilePage({
                   <Link
                     key={a.id}
                     href={`/education/${a.id}`}
-                    className="block rounded-xl border border-border/50 bg-card p-4 hover:border-primary/40 transition"
+                    className="block rounded-2xl border border-border/50 bg-card shadow-sm p-4 hover:border-primary/40 hover:shadow-md transition"
                   >
-                    <p className="font-semibold text-sm">{a.title}</p>
+                    <p className="font-semibold text-sm sm:text-[15px]">{a.title}</p>
                     <p className="text-xs text-muted-foreground mt-1">
                       {[a.category, formatRelativePosted(a.created_at)].filter(Boolean).join(" · ")}
                     </p>
                   </Link>
-                ))
-              )}
-            </>
-          )}
+                )
+              )
+            ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+function Info({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground mb-0.5">{label}</dt>
+      <dd className="font-medium capitalize">{value}</dd>
     </div>
   );
 }
@@ -553,9 +577,11 @@ function Empty({
   icon: ComponentType<{ className?: string }>;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-border/60 bg-card/50 p-10 text-center">
-      <Icon className="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-      <p className="text-sm text-muted-foreground">{label}</p>
+    <div className="rounded-2xl border border-dashed border-border/60 bg-card/40 p-12 text-center">
+      <div className="mx-auto h-12 w-12 rounded-full bg-muted/60 flex items-center justify-center mb-3">
+        <Icon className="h-5 w-5 text-muted-foreground/70" />
+      </div>
+      <p className="text-sm text-muted-foreground font-medium">{label}</p>
     </div>
   );
 }
