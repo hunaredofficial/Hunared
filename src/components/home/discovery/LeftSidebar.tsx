@@ -85,48 +85,52 @@ export function LeftSidebar() {
   return (
     <div className="space-y-3 h-fit">
       <div className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden">
-        <div
-          className="h-16 relative overflow-hidden bg-cover bg-center"
-          style={
-            cover
-              ? { backgroundImage: `url(${cover})` }
-              : undefined
-          }
-        >
-          {!cover && (
-            <>
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(125deg, #0f172a 0%, #1e3a5f 32%, #1d4ed8 58%, #b45309 82%, #f59e0b 100%)",
-                }}
-              />
-              <div
-                className="absolute inset-0 opacity-40"
-                style={{
-                  background:
-                    "radial-gradient(ellipse 80% 120% at 15% 20%, rgba(253,196,21,0.45), transparent 55%), radial-gradient(ellipse 70% 100% at 90% 80%, rgba(59,130,246,0.5), transparent 50%)",
-                }}
-              />
-              <div
-                className="absolute inset-0 opacity-[0.12]"
-                style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255,255,255,0.06) 6px, rgba(255,255,255,0.06) 7px)",
-                }}
-              />
-            </>
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `
+@keyframes hunared-world-bg {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.hunared-world-cover {
+  background-image: linear-gradient(
+    120deg,
+    #e11d48 0%,
+    #f59e0b 14%,
+    #eab308 28%,
+    #22c55e 42%,
+    #14b8a6 56%,
+    #0ea5e9 70%,
+    #3b82f6 84%,
+    #8b5cf6 92%,
+    #ec4899 100%
+  );
+  background-size: 340% 340%;
+  animation: hunared-world-bg 12s ease-in-out infinite;
+}
+`,
+          }}
+        />
+        {/* Cover sits behind; avatar row is z-10 so icon is always in front */}
+        <div className="relative h-[4.5rem] overflow-hidden">
+          {cover ? (
+            <div
+              className="absolute inset-0 bg-cover bg-center"
+              style={{ backgroundImage: `url(${cover})` }}
+            />
+          ) : (
+            <div className="absolute inset-0 hunared-world-cover" />
           )}
         </div>
-        <div className="px-4 pb-4 -mt-7">
-          <div className="h-14 w-14 rounded-full border-2 border-card bg-muted overflow-hidden mb-2 shadow-sm">
+        <div className="relative z-10 px-4 pb-4 -mt-9">
+          <div className="h-14 w-14 rounded-full border-[3px] border-card bg-card overflow-hidden mb-2 shadow-lg ring-1 ring-black/25">
             {avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={avatar} alt="" className="h-full w-full object-cover" />
             ) : (
-              <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-slate-700/80 to-slate-900/90">
-                <UserRound className="h-7 w-7 text-slate-300" strokeWidth={1.75} />
+              <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-slate-600 to-slate-800">
+                <UserRound className="h-7 w-7 text-slate-100" strokeWidth={1.75} />
               </div>
             )}
           </div>
