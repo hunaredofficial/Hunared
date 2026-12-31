@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SaveButton } from "@/components/shared/SaveButton";
 import { cn } from "@/lib/utils";
+import { profilePath } from "@/lib/profileUrl";
 import type { FeedItem } from "@/lib/home/feed";
 import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
@@ -144,71 +145,76 @@ export function FeedCard({ item }: { item: FeedItem }) {
     <article className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden transition hover:shadow-md">
       <div className="p-4 sm:p-5 space-y-3">
         <div className="flex items-start gap-3">
-          <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0 ring-1 ring-border/50">
-            {item.authorImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={item.authorImage}
-                alt=""
-                className="h-full w-full object-cover"
-              />
+          {(() => {
+            const authorHref = profilePath({
+              id: item.meta?.authorId ? String(item.meta.authorId) : null,
+              username: item.meta?.authorUsername
+                ? String(item.meta.authorUsername)
+                : null,
+            });
+            const avatar = (
+              <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center overflow-hidden shrink-0 ring-1 ring-border/50">
+                {item.authorImage || item.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={(item.authorImage || item.image) as string}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Icon className="h-4 w-4 text-muted-foreground" />
+                )}
+              </div>
+            );
+            return authorHref ? (
+              <Link href={authorHref} className="shrink-0 hover:opacity-90 transition">
+                {avatar}
+              </Link>
             ) : (
-              <span className="text-xs font-semibold text-muted-foreground">
-                {(item.authorName || "H").slice(0, 1).toUpperCase()}
-              </span>
-            )}
-          </div>
+              avatar
+            );
+          })()}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-foreground truncate">
-                {item.authorName ?? "Member"}
-              </span>
               {(() => {
-                const isPhotoPost = item.type === "post" && !!item.image;
-                const label = isPhotoPost
-                  ? "Photo"
-                  : item.type === "post"
-                    ? "Update"
-                    : meta.label;
-                const accent = isPhotoPost
-                  ? "bg-sky-500/15 text-sky-400 border-sky-500/25"
-                  : item.type === "post"
-                    ? "bg-fuchsia-500/15 text-fuchsia-400 border-fuchsia-500/25"
-                    : meta.accent;
-                return (
-                  <Badge variant="outline" className={cn("text-[10px] font-medium border", accent)}>
-                    {label}
-                  </Badge>
+                const authorHref = profilePath({
+                  id: item.meta?.authorId ? String(item.meta.authorId) : null,
+                  username: item.meta?.authorUsername
+                    ? String(item.meta.authorUsername)
+                    : null,
+                });
+                const name = item.authorName ?? "Hunared";
+                return authorHref ? (
+                  <Link
+                    href={authorHref}
+                    className="text-sm font-semibold text-foreground truncate hover:underline"
+                  >
+                    {name}
+                  </Link>
+                ) : (
+                  <span className="text-sm font-semibold text-foreground truncate">
+                    {name}
+                  </span>
                 );
               })()}
+              <Badge variant="outline" className={cn("text-[10px] font-medium border", meta.accent)}>
+                {meta.label}
+              </Badge>
               <span className="text-[11px] text-muted-foreground">{timeAgo(item.createdAt)}</span>
             </div>
+            {item.category ? (
+              <p className="text-[11px] text-muted-foreground mt-0.5 capitalize">
+                {String(item.category).replace(/_/g, " ")}
+              </p>
+            ) : null}
           </div>
         </div>
 
         <div>
           {item.type === "post" ? (
-            <div className="space-y-1.5">
-              {item.title &&
-              item.title !== item.description &&
-              !item.image &&
-              item.title.trim() ? (
-                <p className="text-[15px] sm:text-base font-bold text-foreground leading-snug">
-                  {item.title}
-                </p>
-              ) : item.title &&
-                item.title.trim() &&
-                item.title !== (item.description || "").slice(0, 80) ? (
-                <p className="text-[15px] sm:text-base font-bold text-foreground leading-snug">
-                  {item.title}
-                </p>
-              ) : null}
-              {item.description ? (
-                <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
-                  {item.description}
-                </p>
-              ) : null}
-            </div>
+            <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+              {item.description}
+            </p>
           ) : (
             <>
               <Link href={item.href} className="group">
@@ -225,21 +231,14 @@ export function FeedCard({ item }: { item: FeedItem }) {
           )}
         </div>
 
-        {item.image && item.type !== "job" ? (
-          item.type === "post" ? (
-            <div className="block rounded-xl overflow-hidden border border-border/50 bg-muted/30 aspect-[16/9] max-h-72">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.image} alt="" className="h-full w-full object-cover" loading="lazy" />
-            </div>
-          ) : (
-            <Link
-              href={item.href}
-              className="block rounded-xl overflow-hidden border border-border/50 bg-muted/30 aspect-[16/9] max-h-56"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={item.image} alt="" className="h-full w-full object-cover" loading="lazy" />
-            </Link>
-          )
+        {item.image && item.type !== "job" && item.type !== "post" ? (
+          <Link
+            href={item.href}
+            className="block rounded-xl overflow-hidden border border-border/50 bg-muted/30 aspect-[16/9] max-h-56"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.image} alt="" className="h-full w-full object-cover" loading="lazy" />
+          </Link>
         ) : null}
 
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
