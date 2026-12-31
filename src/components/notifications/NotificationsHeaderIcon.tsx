@@ -79,7 +79,7 @@ export function NotificationsHeaderIcon({
     };
   }, [isSignedIn, load]);
 
-  // Always show icon (signed-out users see Bell → sign-in)
+  // Always show Bell icon (signed-out included). Badge only when signed in.
   if (prefs && prefs.showHeaderBell === false && isSignedIn) return null;
 
   const count =
@@ -90,9 +90,10 @@ export function NotificationsHeaderIcon({
       : 0;
 
   const active =
-    pathname === "/notifications" ||
-    pathname.startsWith("/notifications/") ||
-    pathname === "/dashboard/notifications";
+    isSignedIn &&
+    (pathname === "/notifications" ||
+      pathname.startsWith("/notifications/") ||
+      pathname === "/dashboard/notifications");
 
   const href = isSignedIn ? "/notifications" : "/sign-in";
 
@@ -116,7 +117,7 @@ export function NotificationsHeaderIcon({
   const classes = cn(
     "relative inline-flex h-8 w-8 items-center justify-center rounded-lg",
     "text-muted-foreground hover:text-foreground hover:bg-muted/80 transition-colors",
-    active && isSignedIn && "text-primary",
+    active && "text-primary",
     className
   );
 
