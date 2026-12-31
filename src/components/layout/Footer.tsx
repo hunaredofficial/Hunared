@@ -15,7 +15,7 @@ type FooterLink = {
 const FOOTER_LINKS: Record<string, FooterLink[]> = {
   Explore: [
     { href: "/jobs", label: "Browse Jobs" },
-    { href: "/candidates", label: "Find Talent" },
+    { href: "/candidates", label: "People" },
     { href: "/companies", label: "Companies" },
     { href: "/market", label: "Marketplace" },
     { href: "/education", label: "Education Hub" },
