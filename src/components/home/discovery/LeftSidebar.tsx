@@ -86,28 +86,48 @@ export function LeftSidebar() {
     <div className="space-y-3 h-fit">
       <div className="rounded-xl border border-border/50 bg-card shadow-sm overflow-hidden">
         <div
-          className="h-16 bg-cover bg-center"
+          className="h-16 relative overflow-hidden bg-cover bg-center"
           style={
             cover
               ? { backgroundImage: `url(${cover})` }
-              : {
-                  backgroundImage:
-                    "linear-gradient(135deg, rgba(253,196,21,0.38) 0%, rgba(59,130,246,0.28) 42%, rgba(15,23,42,0.92) 100%)",
-                }
+              : undefined
           }
-        />
+        >
+          {!cover && (
+            <>
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(125deg, #0f172a 0%, #1e3a5f 32%, #1d4ed8 58%, #b45309 82%, #f59e0b 100%)",
+                }}
+              />
+              <div
+                className="absolute inset-0 opacity-40"
+                style={{
+                  background:
+                    "radial-gradient(ellipse 80% 120% at 15% 20%, rgba(253,196,21,0.45), transparent 55%), radial-gradient(ellipse 70% 100% at 90% 80%, rgba(59,130,246,0.5), transparent 50%)",
+                }}
+              />
+              <div
+                className="absolute inset-0 opacity-[0.12]"
+                style={{
+                  backgroundImage:
+                    "repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(255,255,255,0.06) 6px, rgba(255,255,255,0.06) 7px)",
+                }}
+              />
+            </>
+          )}
+        </div>
         <div className="px-4 pb-4 -mt-7">
           <div className="h-14 w-14 rounded-full border-2 border-card bg-muted overflow-hidden mb-2 shadow-sm">
             {avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={avatar} alt="" className="h-full w-full object-cover" />
             ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src="/assets/logos/hunared-mark.png?v=20261117gold"
-                alt="Hunared"
-                className="h-full w-full object-contain p-1.5 bg-background"
-              />
+              <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-slate-700/80 to-slate-900/90">
+                <UserRound className="h-7 w-7 text-slate-300" strokeWidth={1.75} />
+              </div>
             )}
           </div>
           {isSignedIn ? (
