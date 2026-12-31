@@ -223,7 +223,7 @@ export async function getDiscoveryFeedPage(opts: PageOpts = {}): Promise<{
   let postsQ = supabase
     .from("community_posts")
     .select(
-      "id, author_id, post_type, title, body, category, country, city, image_urls, created_at, status, likes_count"
+      "id, author_id, post_type, title, body, category, country, city, created_at, status, likes_count"
     )
     .eq("status", "approved")
     .order("created_at", { ascending: false })
@@ -239,7 +239,8 @@ export async function getDiscoveryFeedPage(opts: PageOpts = {}): Promise<{
       : Promise.resolve({ data: [] as never[] }),
   ]);
 
-  type PostRow = {
+  // Resolve post authors so feed names/avatars are clickable profiles
+  const rawPosts = (postsRes.data ?? []) as {
     id: string;
     author_id?: string;
     title: string | null;
@@ -250,23 +251,26 @@ export async function getDiscoveryFeedPage(opts: PageOpts = {}): Promise<{
     created_at: string;
     post_type: string;
     likes_count?: number;
-    image_urls?: string[] | null;
-  };
-  const postRows = (postsRes.data ?? []) as PostRow[];
-  const authorIds = Array.from(
-    new Set(postRows.map((p) => p.author_id).filter(Boolean) as string[])
-  );
-  const authorMap = new Map<string, { full_name: string | null; avatar_url: string | null }>();
+  }[];
+  const authorIds = [
+    ...new Set(rawPosts.map((p) => p.author_id).filter(Boolean) as string[]),
+  ];
+  const authorMap = new Map<
+    string,
+    { full_name: string; username: string | null; avatar_url: string | null }
+  >();
   if (authorIds.length) {
     try {
-      const { data: profiles } = await supabase
+      const { data: authors } = await supabase
         .from("profiles")
-        .select("id, full_name, avatar_url")
-        .in("id", authorIds);
-      for (const pr of profiles ?? []) {
-        authorMap.set(pr.id, {
-          full_name: pr.full_name,
-          avatar_url: pr.avatar_url,
+        .select("id, full_name, username, avatar_url")
+        .in("id", authorIds)
+        .is("deleted_at", null);
+      for (const a of authors ?? []) {
+        authorMap.set(a.id as string, {
+          full_name: a.full_name as string,
+          username: (a.username as string | null) ?? null,
+          avatar_url: (a.avatar_url as string | null) ?? null,
         });
       }
     } catch {
@@ -274,27 +278,25 @@ export async function getDiscoveryFeedPage(opts: PageOpts = {}): Promise<{
     }
   }
 
-  const postItems: FeedItem[] = postRows.map((p) => {
-    const mdImg = p.body?.match(/!\[[^\]]*\]\(([^)]+)\)/)?.[1] ?? null;
-    const img =
-      (Array.isArray(p.image_urls) && p.image_urls[0]) || mdImg || null;
-    const textOnly = (p.body || "")
-      .replace(/!\[[^\]]*\]\([^)]+\)/g, "")
-      .trim();
+  const postItems: FeedItem[] = rawPosts.map((p) => {
     const author = p.author_id ? authorMap.get(p.author_id) : undefined;
     return {
       id: `post-${p.id}`,
       type: "post" as FeedItemType,
-      title: p.title || textOnly.slice(0, 80) || (img ? "Photo" : "Update"),
-      description: textOnly.slice(0, 400) || null,
+      title: p.title || p.body.slice(0, 80),
+      description: p.body.slice(0, 280),
       href: `/#post-${p.id}`,
-      image: img,
-      category: img ? "Photo" : p.category || p.post_type || "Update",
+      image: null,
+      category: p.category || p.post_type || "Community",
       location: [p.city, p.country].filter(Boolean).join(", ") || null,
       createdAt: p.created_at,
-      authorName: author?.full_name || "Member",
-      authorImage: author?.avatar_url || null,
-      meta: { likes: p.likes_count ?? 0, authorId: p.author_id },
+      authorName: author?.full_name ?? "Member",
+      authorImage: author?.avatar_url ?? null,
+      meta: {
+        likes: p.likes_count ?? 0,
+        authorId: p.author_id,
+        authorUsername: author?.username ?? null,
+      },
     };
   });
 
